@@ -189,14 +189,14 @@ These diagrams are generated from the current code as PlantUML sources in [`docs
 
 <table>
   <tr>
-    <td align="center"><a href="docs/diagrams/architecture-component.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-component-dark.svg"><img src="docs/diagrams/architecture-component.svg" width="240" alt="Component overview"></picture></a><br>Component overview<br><sub><a href="docs/diagrams/architecture-component.puml">source</a></sub></td>
-    <td align="center"><a href="docs/diagrams/backend-class.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/backend-class-dark.svg"><img src="docs/diagrams/backend-class.svg" width="240" alt="Backend classes"></picture></a><br>Backend classes<br><sub><a href="docs/diagrams/backend-class.puml">source</a></sub></td>
-    <td align="center"><a href="docs/diagrams/provider-class.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/provider-class-dark.svg"><img src="docs/diagrams/provider-class.svg" width="240" alt="Provider pattern"></picture></a><br>Provider pattern<br><sub><a href="docs/diagrams/provider-class.puml">source</a></sub></td>
+    <td align="center"><a href="docs/diagrams/architecture-component.svg"><img src="docs/diagrams/architecture-component.svg" width="240" alt="Component overview"></a><br>Component overview<br><sub><a href="docs/diagrams/architecture-component.puml">source</a></sub></td>
+    <td align="center"><a href="docs/diagrams/backend-class.svg"><img src="docs/diagrams/backend-class.svg" width="240" alt="Backend classes"></a><br>Backend classes<br><sub><a href="docs/diagrams/backend-class.puml">source</a></sub></td>
+    <td align="center"><a href="docs/diagrams/provider-class.svg"><img src="docs/diagrams/provider-class.svg" width="240" alt="Provider pattern"></a><br>Provider pattern<br><sub><a href="docs/diagrams/provider-class.puml">source</a></sub></td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/diagrams/media-search-add-sequence.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/media-search-add-sequence-dark.svg"><img src="docs/diagrams/media-search-add-sequence.svg" width="240" alt="Search and add to list"></picture></a><br>Sequence – search and add to list<br><sub><a href="docs/diagrams/media-search-add-sequence.puml">source</a></sub></td>
-    <td align="center"><a href="docs/diagrams/docker-deployment.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/docker-deployment-dark.svg"><img src="docs/diagrams/docker-deployment.svg" width="240" alt="Deployment"></picture></a><br>Deployment (docker-compose)<br><sub><a href="docs/diagrams/docker-deployment.puml">source</a></sub></td>
-    <td align="center"><a href="docs/diagrams/database-er.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/database-er-dark.svg"><img src="docs/diagrams/database-er.svg" width="240" alt="Database schema"></picture></a><br>Database schema (ER)<br><sub><a href="docs/diagrams/database-er.puml">source</a></sub></td>
+    <td align="center"><a href="docs/diagrams/media-search-add-sequence.svg"><img src="docs/diagrams/media-search-add-sequence.svg" width="240" alt="Search and add to list"></a><br>Sequence – search and add to list<br><sub><a href="docs/diagrams/media-search-add-sequence.puml">source</a></sub></td>
+    <td align="center"><a href="docs/diagrams/docker-deployment.svg"><img src="docs/diagrams/docker-deployment.svg" width="240" alt="Deployment"></a><br>Deployment (docker-compose)<br><sub><a href="docs/diagrams/docker-deployment.puml">source</a></sub></td>
+    <td align="center"><a href="docs/diagrams/database-er.svg"><img src="docs/diagrams/database-er.svg" width="240" alt="Database schema"></a><br>Database schema (ER)<br><sub><a href="docs/diagrams/database-er.puml">source</a></sub></td>
   </tr>
 </table>
 
