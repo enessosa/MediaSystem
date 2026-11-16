@@ -1,0 +1,62 @@
+@startuml media-search-add-sequence
+title Search media and add to list
+autonumber
+
+actor User
+participant "Frontend\n(api/media.ts)" as FE
+participant MediaController as MC
+participant MediaService as MS
+participant "Provider\n(each available)" as P
+participant UserService as US
+participant SourceRepository as SR
+participant MediaItemRepository as MR
+participant UserEntryRepository as UER
+participant UserRepository as UR
+
+== Search ==
+User -> FE : query + type filter
+FE -> MC : GET /media/search?q=...&mediaTypes=...
+MC -> MS : searchMedia(q, mediaTypes)
+alt filter contains only unavailable types
+  MS --> MC : MediaTypeUnavailableException
+  MC --> FE : 503
+else
+  loop for each provider (isAvailable && type matches)
+    MS -> P : searchMedia(query)
+    P --> MS : List<MediaItem>
+    MS -> MS : filter items by mediaTypes
+  end
+  MS --> MC : List<MediaSearchResult>
+  MC --> FE : 200
+end
+note right of P
+  Fail-all: a RestClientException from any
+  provider → GlobalExceptionHandler → 502
+end note
+
+== Add to list ==
+User -> FE : "Add to list"
+FE -> MC : POST /media/entries (AddToListRequest, X-XSRF-TOKEN)
+MC -> US : getUserIdByUsername(authentication.getName())
+US --> MC : userId
+MC -> MS : addToUserList(request, userId)
+alt sourceType != MANUAL
+  MS -> SR : findBySourceTypeAndExternalId(...)
+  SR --> MS : Optional<Source>
+end
+alt source exists (level 1)
+  MS -> MS : item = source.getMediaItem()
+else
+  MS -> MR : save(new MediaItem + Source)
+end
+MS -> UER : existsByUserIdAndMediaItemId(userId, itemId)
+alt already in list (level 2)
+  MS --> MC : AlreadyInListException
+  MC --> FE : 409
+else
+  MS -> UR : findById(userId)
+  MS -> UER : save(UserEntry, Status PLANNED)
+  MS --> MC : UserEntryResponse
+  MC --> FE : 201
+end
+@enduml

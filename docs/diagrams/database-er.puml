@@ -1,0 +1,83 @@
+@startuml database-er
+title Database Schema (Flyway V1–V4)
+hide circle
+skinparam linetype ortho
+
+entity app_user {
+  * id : BIGINT <<PK>>
+  --
+  * username : VARCHAR(50) <<UNIQUE>>
+  * password_hash : VARCHAR(255)
+  * role : VARCHAR(20)  (USER | ADMIN)
+  * created_at : TIMESTAMPTZ
+}
+
+entity app_setting {
+  * setting_key : VARCHAR(100) <<PK>>
+  --
+  setting_value : TEXT
+  * updated_at : TIMESTAMPTZ
+}
+
+entity media_item {
+  * id : BIGINT <<PK>>
+  --
+  * title : VARCHAR(500)
+  description : TEXT
+  release_year : INTEGER
+  creator : VARCHAR(255)
+  cover_url : VARCHAR(1000)
+  * media_type : VARCHAR(20)  (ANIME | MANGA | BOOK | SERIES | MOVIE | GAME)
+}
+
+entity media_source {
+  * id : BIGINT <<PK>>
+  --
+  * media_item_id : BIGINT <<FK>>
+  * source_type : VARCHAR(20)  (ANILIST | TMDB | OPENLIBRARY | RAWG | MANUAL)
+  external_id : VARCHAR(100)
+  ..
+  UNIQUE (source_type, external_id)
+  CHECK source_type = MANUAL OR external_id NOT NULL
+}
+
+entity user_entry {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * media_item_id : BIGINT <<FK>>
+  * status : VARCHAR(20)  (WATCHING | COMPLETED | PLANNED | DROPPED)
+  rating : INTEGER  (1–10)
+  note : TEXT
+  * added_at : TIMESTAMPTZ
+  ..
+  UNIQUE (user_id, media_item_id)
+}
+
+entity media_item_relation {
+  * source_media_id : BIGINT <<PK, FK>>
+  * target_media_id : BIGINT <<PK, FK>>
+  * relation_type : VARCHAR(30) <<PK>>
+  ..
+  CHECK source <> target
+}
+
+app_user ||--o{ user_entry
+media_item ||--o{ user_entry
+media_item ||--|{ media_source
+media_item ||--o{ media_item_relation
+media_item ||--o{ media_item_relation
+
+note bottom of app_setting
+  holds e.g. signup_codeword
+end note
+note bottom of media_item_relation
+  table + entity exist,
+  not used in code yet
+end note
+legend bottom left
+  All foreign keys use ON DELETE CASCADE.
+  media_item_relation links two media_items (source_media_id, target_media_id).
+  app_user.role is the JPA discriminator (single-table inheritance: User / Admin).
+endlegend
+@enduml

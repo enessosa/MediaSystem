@@ -1,0 +1,32 @@
+@startuml docker-deployment
+title Deployment – docker-compose (runtime)
+
+actor Browser
+
+node "Docker host\n(docker-compose.yml / docker-compose.prod.yml)" as Host {
+  node "mediasystem-frontend\nnginx:1.30-alpine\nport ${APP_PORT:-8580} → 80" as FE {
+    artifact "React build (dist/)\nVITE_API_BASE_URL=/api" as Dist
+    artifact "nginx.conf" as Conf
+  }
+  node "mediasystem-backend\neclipse-temurin:25-jre\napp.jar :8080\nenv_file: .env" as BE
+  node "mediasystem-postgres\npostgres:17-alpine\n:5432" as PG {
+    database "postgres_data\n(volume)" as Vol
+  }
+}
+
+cloud "AniList / TMDB /\nRAWG / OpenLibrary" as Ext
+
+Browser -down-> FE : HTTP :8580
+FE -down-> BE : /api/*
+BE -down-> PG : JDBC
+BE -right-> Ext : HTTPS
+Dist -[hidden]right-> Conf
+
+legend bottom left
+  Only the frontend port is published.
+  Local compose maps Postgres to 127.0.0.1:${POSTGRES_PORT:-5432}; prod does not publish it.
+  .env holds e.g. TMDB/RAWG API keys and DB settings.
+  Images: docker-compose.yml builds ./frontend and ./backend,
+  docker-compose.prod.yml pulls ghcr.io/enessosa/mediasystem-*.
+endlegend
+@enduml

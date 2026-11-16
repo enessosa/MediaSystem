@@ -1,0 +1,82 @@
+@startuml provider-class
+title Provider Pattern (ADR-002)
+hide empty members
+skinparam linetype ortho
+
+interface Provider {
+  +searchMedia(String): List<MediaItem>
+  +fetchById(String): MediaItem
+  +supportedMediaTypes(): Set<MediaType>
+  +supportedSourceType(): SourceType
+  +isAvailable(): boolean <<default true>>
+}
+
+class ProviderConfig <<@Configuration>> {
+  +aniListRestClient(): RestClient
+  +tmdbRestClient(String): RestClient
+  +rawgRestClient(): RestClient
+  +openLibraryRestClient(): RestClient
+}
+
+class AniListProvider {
+  -restClient: RestClient
+  +mapToMediaItems(AniListSearchResponse): List<MediaItem>
+  +mapMedia(AniListSearchResponse.Media): MediaItem
+}
+class TmdbProvider {
+  -restClient: RestClient
+  -apiKey: String
+  +isAvailable(): boolean
+  +mapToMediaItems(TmdbSearchResponse): List<MediaItem>
+  +buildMediaItem(...): MediaItem
+}
+class RawgProvider {
+  -restClient: RestClient
+  -apiKey: String
+  +isAvailable(): boolean
+  +mapToMediaItems(RawgSearchResult): List<MediaItem>
+  +mapDetail(RawgGameDetail): MediaItem
+}
+class OpenLibraryProvider {
+  -restClient: RestClient
+  +mapToMediaItems(OpenLibrarySearchResponse): List<MediaItem>
+  +mapDetail(OpenLibraryWorkDetail): MediaItem
+}
+
+class "service.MediaService" as MediaService {
+  -providers: List<Provider>
+}
+
+MediaService o-down-> "*" Provider
+AniListProvider ..|> Provider
+TmdbProvider ..|> Provider
+RawgProvider ..|> Provider
+OpenLibraryProvider ..|> Provider
+
+ProviderConfig .down.> AniListProvider
+ProviderConfig .down.> TmdbProvider
+ProviderConfig .down.> RawgProvider
+ProviderConfig .down.> OpenLibraryProvider
+
+note bottom of AniListProvider
+  ANILIST → ANIME, MANGA
+  GraphQL POST, no auth
+end note
+note bottom of TmdbProvider
+  TMDB → SERIES, MOVIE
+  Bearer header; fetchById:
+  /movie/{id}, on 404 /tv/{id}
+end note
+note bottom of RawgProvider
+  RAWG → GAME
+  ?key=... query parameter
+end note
+note bottom of OpenLibraryProvider
+  OPENLIBRARY → BOOK
+  open, no auth
+end note
+legend bottom left
+  ProviderConfig: one RestClient bean per provider, injected via @Qualifier.
+  MediaService: Spring injects all Provider implementations as List<Provider>.
+endlegend
+@enduml

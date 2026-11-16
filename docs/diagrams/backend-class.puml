@@ -1,0 +1,100 @@
+@startuml backend-class
+title Backend – Controllers, Services and Repositories
+hide empty members
+skinparam linetype ortho
+
+package api {
+  class AuthController {
+    +register(RegisterRequest): RegisterResponse
+    +login(LoginRequest, ...): Authentication
+  }
+  class UserController {
+    +getCurrentUser(Authentication): MeResponse
+    +changePassword(ChangePasswordRequest, Authentication)
+    +deleteAccount(DeleteAccountRequest, Authentication, ...)
+  }
+  class MediaController {
+    +searchResult(q, mediaTypes): List<MediaSearchResult>
+    +addToUserList(AddToListRequest, Authentication): UserEntryResponse
+    +getUserEntries(Authentication): List<UserEntryResponse>
+    +updateUserEntry(id, UpdateUserEntryRequest, Authentication)
+    +deleteUserEntry(id, Authentication)
+    +getAvailableMediaTypes(): Set<MediaType>
+    +getMediaDetail(SourceType, externalId): MediaSearchResult
+  }
+  class AdminController {
+    +updateCodeword(UpdateCodewordRequest)
+    +getCodeword(): CodewordResponse
+    +deleteCodeword()
+  }
+}
+
+package service {
+  class AuthService {
+    +register(RegisterRequest): RegisterResponse
+    +login(LoginRequest): Authentication
+  }
+  class UserService {
+    +getUserIdByUsername(String): Long
+    +getCurrentUser(String): MeResponse
+    +changePassword(String, ChangePasswordRequest)
+    +deleteAccount(String, String)
+  }
+  class MediaService {
+    -providers: List<Provider>
+    +getAvailableMediaTypes(): Set<MediaType>
+    +searchMedia(String, List<MediaType>): List<MediaSearchResult>
+    +addToUserList(AddToListRequest, Long): UserEntryResponse
+    +getUserEntries(Long): List<UserEntryResponse>
+    +updateUserEntry(Long, Long, UpdateUserEntryRequest): UserEntryResponse
+    +deleteUserEntry(Long, Long)
+    +fetchMediaDetail(SourceType, String): MediaSearchResult
+  }
+  class AdminService {
+    +updateCodeword(String)
+    +getCodeword(): String
+    +deleteCodeword()
+  }
+}
+
+package db {
+  interface UserRepository {
+    +findByUsername(String): Optional<User>
+    +existsByUsername(String): boolean
+    +countAdmins(): long
+  }
+  interface UserEntryRepository {
+    +findByUserId(Long): List<UserEntry>
+    +existsByUserIdAndMediaItemId(Long, Long): boolean
+  }
+  interface SourceRepository {
+    +findBySourceTypeAndExternalId(SourceType, String): Optional<Source>
+  }
+  interface MediaItemRepository
+  interface AppSettingRepository
+}
+
+interface "provider.Provider" as Provider
+
+AuthController --> AuthService
+UserController --> UserService
+MediaController --> MediaService
+MediaController --> UserService
+AdminController --> AdminService
+
+AuthService --> UserRepository
+AuthService --> AppSettingRepository
+UserService --> UserRepository
+AdminService --> AppSettingRepository
+MediaService --> Provider
+MediaService --> MediaItemRepository
+MediaService --> SourceRepository
+MediaService --> UserEntryRepository
+MediaService --> UserRepository
+
+note left of AdminService
+  All methods use
+  @PreAuthorize("hasRole('ADMIN')"),
+  plus /admin/** rule in SecurityConfig
+end note
+@enduml

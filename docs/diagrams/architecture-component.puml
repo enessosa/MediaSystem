@@ -1,0 +1,48 @@
+@startuml architecture-component
+title MediaSystem – Component Overview (Layered Architecture, ADR-002)
+skinparam componentStyle rectangle
+
+actor User
+
+package "Frontend (React + Primer)" as FEPkg {
+  [pages / components] as Pages
+  [auth\n(AuthProvider, RequireAuth)] as AuthCtx
+  [api\n(apiFetch, media.ts,\nusers.ts, admin.ts)] as ApiClient
+}
+
+node "nginx\n(strips /api prefix)" as Nginx
+
+package "Backend (Spring Boot)" as BEPkg {
+  [config\nSecurityConfig, CsrfCookieFilter] as Sec
+  [api\nAuth-/User-/Media-/AdminController] as Ctrl
+  [api.advisor\nGlobalExceptionHandler] as Geh
+  [service\nAuth-/User-/Media-/AdminService] as Svc
+  [db\nJpaRepository interfaces] as Repo
+  package "provider" as ProvPkg {
+    [Provider\n<<interface>>] as Provider
+    [AniList-, Tmdb-, Rawg-,\nOpenLibraryProvider] as Impl
+  }
+}
+
+database "Postgres\n(Flyway migrations)" as DB
+cloud "External APIs\nAniList, TMDB,\nRAWG, OpenLibrary" as Ext
+
+User -down-> Pages
+Pages -down-> AuthCtx
+Pages -down-> ApiClient
+ApiClient -down-> Nginx : HTTP /api/*
+Nginx -down-> Sec
+Sec -down-> Ctrl
+Ctrl -right-> Geh : exceptions
+Ctrl -down-> Svc
+Svc -down-> Repo
+Svc -left-> Provider
+Provider <|.down. Impl
+Impl -left-> Ext : HTTPS
+Repo -down-> DB : JDBC
+
+legend bottom left
+  Requests carry the session cookie and the X-XSRF-TOKEN header (CSRF).
+  GlobalExceptionHandler maps exceptions to HTTP status codes.
+endlegend
+@enduml
