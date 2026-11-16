@@ -183,6 +183,25 @@ Architecture decisions are recorded as ADRs in [`Documentation/ADRs`](Documentat
 - [ADR-010](Documentation/ADRs/ADR-010.md) – prebuilt images via GitHub Container Registry
 - [ADR-011](Documentation/ADRs/ADR-011.md) – accounts without email address
 
+### Current diagrams
+
+These diagrams are generated from the current code as PlantUML sources in [`docs/diagrams`](docs/diagrams) (overview: [`docs/diagrams/README.md`](docs/diagrams/README.md)). Unlike the planning diagrams below, they describe the system as it is implemented.
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/diagrams/architecture-component.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-component-dark.svg"><img src="docs/diagrams/architecture-component.svg" width="240" alt="Component overview"></picture></a><br>Component overview<br><sub><a href="docs/diagrams/architecture-component.puml">source</a></sub></td>
+    <td align="center"><a href="docs/diagrams/backend-class.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/backend-class-dark.svg"><img src="docs/diagrams/backend-class.svg" width="240" alt="Backend classes"></picture></a><br>Backend classes<br><sub><a href="docs/diagrams/backend-class.puml">source</a></sub></td>
+    <td align="center"><a href="docs/diagrams/provider-class.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/provider-class-dark.svg"><img src="docs/diagrams/provider-class.svg" width="240" alt="Provider pattern"></picture></a><br>Provider pattern<br><sub><a href="docs/diagrams/provider-class.puml">source</a></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/diagrams/media-search-add-sequence.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/media-search-add-sequence-dark.svg"><img src="docs/diagrams/media-search-add-sequence.svg" width="240" alt="Search and add to list"></picture></a><br>Sequence – search and add to list<br><sub><a href="docs/diagrams/media-search-add-sequence.puml">source</a></sub></td>
+    <td align="center"><a href="docs/diagrams/docker-deployment.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/docker-deployment-dark.svg"><img src="docs/diagrams/docker-deployment.svg" width="240" alt="Deployment"></picture></a><br>Deployment (docker-compose)<br><sub><a href="docs/diagrams/docker-deployment.puml">source</a></sub></td>
+    <td align="center"><a href="docs/diagrams/database-er.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/database-er-dark.svg"><img src="docs/diagrams/database-er.svg" width="240" alt="Database schema"></picture></a><br>Database schema (ER)<br><sub><a href="docs/diagrams/database-er.puml">source</a></sub></td>
+  </tr>
+</table>
+
+Click a diagram to open it in full size.
+
 ## Planning & Design
 
 Before writing any code, I deliberately spent time designing the system: modeling the domain, mapping out workflows, and thinking through the architecture and deployment up front rather than figuring it out along the way. That planning is captured in the following diagrams (in [`Documentation/Diagrams`](Documentation/Diagrams)):
