@@ -34,3 +34,8 @@
   margin: 0;
   white-space: pre-line;
 }
+
+/* Stern und Wertung bleiben zusammen, wenn die Zeile auf dem Handy umbricht. */
+.rating {
+  white-space: nowrap;
+}

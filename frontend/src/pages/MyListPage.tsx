@@ -120,6 +120,7 @@ function MyListPage() {
           <Stack direction={{ narrow: 'vertical', regular: 'horizontal' }} justify="space-between" gap="normal">
             <SegmentedControl
               aria-label={t.myList.filterByStatus}
+              variant={{ narrow: 'dropdown', regular: 'default' }}
               onChange={(index) => setFilter('status', STATUS_FILTERS[index])}
             >
               {STATUS_FILTERS.map((status) => (

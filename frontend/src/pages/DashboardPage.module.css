@@ -1,3 +1,8 @@
 .sectionTitle {
   margin-bottom: var(--base-size-8);
 }
+
+/* Lange Benutzernamen ohne Leerzeichen dürfen umbrechen, statt auf dem Handy über den Rand zu laufen. */
+.welcome {
+  overflow-wrap: anywhere;
+}

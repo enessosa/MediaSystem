@@ -21,6 +21,9 @@
 
 .details dd {
   margin: 0;
+  min-width: 0;
+  /* Lange Benutzernamen/Codewörter ohne Leerzeichen umbrechen statt über den Rand zu laufen. */
+  overflow-wrap: anywhere;
 }
 
 .dangerBox {

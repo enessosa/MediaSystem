@@ -29,7 +29,7 @@ function DashboardPage() {
 
   return (
     <Stack gap="spacious">
-      <Heading as="h1">{t.dashboard.welcome(user?.username ?? '')}</Heading>
+      <Heading as="h1" className={styles.welcome}>{t.dashboard.welcome(user?.username ?? '')}</Heading>
 
       <section aria-labelledby="dashboard-search">
         <Heading as="h2" id="dashboard-search" variant="small" className={styles.sectionTitle}>

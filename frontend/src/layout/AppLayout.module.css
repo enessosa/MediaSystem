@@ -37,3 +37,29 @@
   padding: var(--base-size-16) var(--base-size-24);
   border-top: var(--borderWidth-default) solid var(--borderColor-default);
 }
+
+/* Handy (Primer "narrow", < 544px): Desktop bleibt unverändert, nur hier schrumpfen Abstände und Suchfeld. */
+@media (max-width: 543px) {
+  .header {
+    padding: var(--base-size-12) var(--base-size-16) 0;
+  }
+
+  .headerBar {
+    gap: var(--base-size-8);
+  }
+
+  .brand {
+    flex-shrink: 0;
+    font-size: var(--text-title-size-small);
+  }
+
+  .headerTools {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+
+  .footerBar {
+    padding: var(--base-size-16);
+  }
+}
