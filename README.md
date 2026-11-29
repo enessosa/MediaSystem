@@ -26,6 +26,7 @@ It is meant to be run locally or privately for yourself and a few friends – th
 - **Accounts** – registration, login via server-side session, change password, delete account (including your whole list).
 - **Signup cap** – the first 10 users can register freely; after that an invite codeword is required, if the admin has set one.
 - **Admin** – the first registered user becomes admin and can view, change or remove the codeword in the account settings.
+- **Works on phones** – the web UI adapts to narrow screens (from 320px wide) without changing the desktop layout.
 
 ## Tech Stack
 
@@ -152,6 +153,7 @@ Open `http://localhost:5173`. In this setup the frontend talks to the backend di
 ```bash
 cd backend && ./mvnw verify          # tests (need the Postgres container)
 cd frontend && npm run lint && npm run build
+cd frontend && npx playwright install chromium && npm run test:e2e   # layout tests, backend is mocked
 ```
 
 ## Project Structure
