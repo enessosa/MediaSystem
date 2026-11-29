@@ -1,19 +1,55 @@
 # created with AI
 name: Docker Publish
 
-# push to ghcr.io
+# Builds backend and frontend, pushes them to ghcr.io and deploys them on the home
+# server (self-hosted runner "optiplex"). Only releases and manual runs trigger this,
+# never pull requests: the self-hosted runner must not run code from forks.
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Image tag, e.g. 0.4.0 (empty: sha-<commit>)"
+        required: false
+        type: string
 
-permissions:
-  contents: read
-  packages: write
+# every job gets only what it needs
+permissions: {}
+
+# never run two deploys at the same time
+concurrency:
+  group: docker-publish
+  cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Build & push ${{ matrix.service }}
+  version:
+    name: Determine version
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - name: Version from release tag or input
+        id: v
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          v="${RELEASE_TAG:-$INPUT_VERSION}"
+          v="${v#v}"
+          [ -n "$v" ] || v="sha-${GITHUB_SHA::7}"
+          [[ "$v" =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,127}$ ]] || { echo "::error::invalid version '$v'"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Version: $v"
+
+  build:
+    name: Build & push ${{ matrix.service }}
+    needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     # backend and frontend
     strategy:
@@ -40,7 +76,8 @@ jobs:
         with:
           images: ghcr.io/enessosa/mediasystem-${{ matrix.service }}
           tags: |
-            type=semver,pattern={{version}}
+            type=raw,value=${{ needs.version.outputs.version }}
+            type=raw,value=latest
 
       - name: Build & push
         uses: docker/build-push-action@v6
@@ -52,3 +89,64 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+  deploy:
+    name: Deploy to optiplex
+    needs: [version, build]
+    if: github.repository == 'enessosa/MediaSystem'
+    runs-on: [self-hosted, optiplex, mediasystem]
+    permissions: {}
+    env:
+      # compose.yaml in the deploy folder uses this as image tag
+      MEDIASYSTEM_VERSION: ${{ needs.version.outputs.version }}
+      APP_URL: http://127.0.0.1:8580
+    defaults:
+      run:
+        working-directory: /srv/mediasystem
+
+    steps:
+      - name: Back up database
+        run: |
+          set -euo pipefail
+          umask 027
+          mkdir -p backups
+          if docker compose ps --status running --services | grep -qx postgres; then
+            file="backups/mediasystem-$(date +%Y-%m-%d_%H%M%S).sql.gz"
+            docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' | gzip > "$file.part"
+            mv "$file.part" "$file"
+            echo "Backup: /srv/mediasystem/$file ($(du -h "$file" | cut -f1))"
+          else
+            echo "::warning::postgres is not running, skipping backup"
+          fi
+          # keep 14 days
+          find backups -name 'mediasystem-*.sql.gz' -mmin +$((14 * 24 * 60)) -print -delete
+
+      - name: Pull & start
+        run: |
+          docker compose pull
+          docker compose up -d --remove-orphans
+
+      - name: Remove unused images
+        run: docker image prune -f
+
+      - name: Health check
+        run: |
+          set -uo pipefail
+          expected="$(docker compose config --services | sort)"
+          for i in $(seq 1 36); do
+            running="$(docker compose ps --status running --services | sort)"
+            front="$(curl -s -o /dev/null -w '%{http_code}' -m 5 "$APP_URL/" || true)"
+            # Spring Security answers 401/403 without login; nginx answers 502 if the backend is down
+            back="$(curl -s -o /dev/null -w '%{http_code}' -m 5 "$APP_URL/api/users/me" || true)"
+            if [ "$running" = "$expected" ] && [ "$front" = 200 ] && { [ "$back" = 401 ] || [ "$back" = 403 ]; }; then
+              echo "Healthy: frontend $front, backend $back, version $MEDIASYSTEM_VERSION"
+              docker compose ps
+              exit 0
+            fi
+            echo "Waiting ($i): frontend=$front backend=$back running=[$(echo $running)]"
+            sleep 5
+          done
+          echo "::error::MediaSystem is not healthy after 3 minutes"
+          docker compose ps -a
+          docker compose logs --tail 100
+          exit 1
