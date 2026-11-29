@@ -27,7 +27,7 @@ function SearchResultRow({ item, entryId }: { item: MediaSearchResult; entryId?:
         <div className={styles.meta}>{mediaMeta(item, t)}</div>
         {item.description && <p className={styles.description}>{plainText(item.description)}</p>}
       </div>
-      <div className={styles.actions}>
+      <div className={`${styles.actions} ${styles.actionsBelowOnNarrow}`}>
         <AddToListButton item={item} entryId={entryId} size="small" />
       </div>
     </li>

@@ -50,7 +50,7 @@ function DetailView({ title, meta, coverUrl, description, source, children }: De
           <Stack gap="normal">
             <div>
               <Heading as="h1">{title}</Heading>
-              <Stack direction="horizontal" align="center" gap="condensed">
+              <Stack direction="horizontal" align="center" gap="condensed" wrap="wrap">
                 <span className={styles.meta}>{meta}</span>
                 {source && <Label>{t.sources[source]}</Label>}
               </Stack>
@@ -131,10 +131,10 @@ function EntryDetail({ entryId }: { entryId: number }) {
       <div className={styles.entryBox}>
         <Stack gap="condensed">
           <Stack direction="horizontal" align="center" justify="space-between" wrap="wrap" gap="condensed">
-            <Stack direction="horizontal" align="center" gap="condensed">
+            <Stack direction="horizontal" align="center" gap="condensed" wrap="wrap">
               <StatusLabel status={entry.status} />
               {entry.rating !== null && (
-                <span>
+                <span className={styles.rating}>
                   <StarFillIcon size={14} /> {entry.rating}/10
                 </span>
               )}

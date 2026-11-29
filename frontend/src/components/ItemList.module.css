@@ -44,3 +44,16 @@
 .actions {
   flex-shrink: 0;
 }
+
+/* Handy: breite Aktionen (z. B. "Zur Liste") rutschen unter den Text, statt ihn zusammenzuquetschen. */
+@media (max-width: 543px) {
+  .row {
+    flex-wrap: wrap;
+    gap: var(--base-size-12);
+    padding: var(--base-size-12);
+  }
+
+  .actionsBelowOnNarrow {
+    flex-basis: 100%;
+  }
+}

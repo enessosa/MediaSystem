@@ -25,11 +25,11 @@ function AppLayout() {
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
-        <Stack direction="horizontal" align="center" justify="space-between">
+        <Stack direction="horizontal" align="center" justify="space-between" className={styles.headerBar}>
           <Link to="/" className={styles.brand}>
             MediaSystem
           </Link>
-          <Stack direction="horizontal" align="center" gap="condensed">
+          <Stack direction="horizontal" align="center" gap="condensed" className={styles.headerTools}>
             <HeaderSearch />
             <UserMenu />
           </Stack>

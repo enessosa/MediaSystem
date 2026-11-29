@@ -2,3 +2,11 @@
   width: 280px;
   color: var(--fgColor-muted);
 }
+
+/* Handy: Suchfeld füllt den freien Platz im Header statt fester 280px (die liefen über den Rand). */
+@media (max-width: 543px) {
+  .trigger {
+    width: 100%;
+    min-width: 0;
+  }
+}
