@@ -92,4 +92,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<@NonNull String> handleMediaNotFound(MediaNotFoundException e) {
         return ResponseEntity.status(404).body(e.getMessage());
     }
+
+    @ExceptionHandler(InvalidRoadmapException.class)
+    public ResponseEntity<@NonNull String> handleInvalidRoadmap(InvalidRoadmapException e) {
+        return ResponseEntity.status(400).body(e.getMessage());
+    }
 }

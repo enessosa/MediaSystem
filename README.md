@@ -26,6 +26,7 @@ It is meant to be run locally or privately for yourself and a few friends – th
 - **Accounts** – registration, login via server-side session, change password, delete account (including your whole list).
 - **Signup cap** – the first 10 users can register freely; after that an invite codeword is required, if the admin has set one.
 - **Admin** – the first registered user becomes admin and can view, change or remove the codeword in the account settings.
+- **Roadmap** – a canvas like in Obsidian to plan in which order you consume your media: cover cards connected by arrows, notes pinned with dashed lines. One overview roadmap plus an independent one per media type.
 - **Works on phones** – the web UI adapts to narrow screens (from 320px wide) without changing the desktop layout.
 
 ## Tech Stack
@@ -267,6 +268,8 @@ Click a diagram to open it in full size.
 ## Use of AI
 
 How AI tools were used in this project is documented in [Documented Use of AI](<Documentation/Documented Use of AI.md>).
+
+The **Roadmap** tab was implemented entirely by AI (Claude). This applies only to this one feature.
 
 ## License
 

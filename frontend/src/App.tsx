@@ -13,6 +13,7 @@ import MediaDetailPage from './pages/MediaDetailPage'
 import MyListPage from './pages/MyListPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RegisterPage from './pages/RegisterPage'
+import RoadmapPage from './pages/RoadmapPage'
 import SearchPage from './pages/SearchPage'
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
                   <Route path="/" element={<DashboardPage />} />
                   <Route path="/search" element={<SearchPage />} />
                   <Route path="/list" element={<MyListPage />} />
+                  <Route path="/roadmap/:scope?" element={<RoadmapPage />} />
                   <Route path="/entries/:entryId" element={<MediaDetailPage />} />
                   <Route path="/media/:sourceType/:externalId" element={<MediaDetailPage />} />
                   <Route path="/account" element={<AccountPage />} />

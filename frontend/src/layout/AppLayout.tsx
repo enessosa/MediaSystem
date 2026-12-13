@@ -9,11 +9,13 @@ const navItems = [
   { key: 'dashboard', to: '/' },
   { key: 'search', to: '/search' },
   { key: 'myList', to: '/list' },
+  { key: 'roadmap', to: '/roadmap' },
 ] as const
 
 function isActive(pathname: string, to: string): boolean {
   if (to === '/') return pathname === '/'
   if (to === '/list') return pathname === '/list' || pathname.startsWith('/entries/')
+  if (to === '/roadmap') return pathname === '/roadmap' || pathname.startsWith('/roadmap/')
   if (to === '/search') return pathname === '/search' || pathname.startsWith('/media/')
   return pathname === to
 }
