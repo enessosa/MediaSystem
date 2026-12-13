@@ -29,8 +29,14 @@ export type RoadmapNode = MediaFlowNode | NoteFlowNode
 export type RoadmapEdgeData = { label: string }
 export type RoadmapEdge = Edge<RoadmapEdgeData, 'roadmap'>
 
+/**
+ * Eindeutige ID für Karten und Kanten. Bewusst ohne crypto.randomUUID(): das gibt es nur auf HTTPS oder
+ * localhost, auf dem Heimserver (http://192.168…) fehlt es und jedes Hinzufügen schlug fehl.
+ * getRandomValues ist dagegen überall verfügbar.
+ */
 export function newId(prefix: string): string {
-  return `${prefix}-${crypto.randomUUID()}`
+  const bytes = crypto.getRandomValues(new Uint8Array(12))
+  return `${prefix}-${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`
 }
 
 export function isMediaNode(node: RoadmapNode): node is MediaFlowNode {
