@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mockApi } from './mockApi'
 
-const appPages = ['/', '/search', '/search?q=frieren', '/list', '/entries/2', '/media/ANILIST/100', '/account', '/about']
+const appPages = ['/', '/search', '/search?q=frieren', '/list', '/entries/2', '/media/ANILIST/100', '/account', '/about', '/roadmap']
 const publicPages = ['/login', '/register', '/does-not-exist']
 
 async function horizontalOverflow(page: Page): Promise<number> {

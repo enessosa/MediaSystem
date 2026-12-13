@@ -90,4 +90,17 @@ class SecurityConfigTest {
         mockMvc.perform(put("/admin/codeword").with(csrf()).contentType("application/json").content("{}"))
                 .andExpect(status().is(Matchers.not(403)));
     }
+
+    @Test
+    void roadmapIsBlockedWithoutLogin() throws Exception {
+        mockMvc.perform(get("/roadmaps/ALL"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void unknownRoadmapScopeIsBadRequest() throws Exception {
+        mockMvc.perform(get("/roadmaps/PODCAST"))
+                .andExpect(status().isBadRequest());
+    }
 }
