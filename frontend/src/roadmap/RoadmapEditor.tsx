@@ -32,11 +32,12 @@ import {
 import '@xyflow/react/dist/style.css'
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { useNavigate } from 'react-router'
-import type { UserEntryResponse } from '../api/media'
+import { apiFetch, ApiError } from '../api/client'
+import { addToList, ENTRIES_PATH, mediaKey, type MediaSearchResult, type UserEntryResponse } from '../api/media'
 import { saveRoadmap, type RoadmapDocument, type RoadmapScope } from '../api/roadmaps'
 import { useI18n } from '../i18n/useI18n'
 import MediaNode from './MediaNode'
-import MediaPicker, { ENTRY_DRAG_TYPE } from './MediaPicker'
+import MediaPicker, { ENTRY_DRAG_TYPE, SEARCH_DRAG_TYPE } from './MediaPicker'
 import {
   arrange,
   computeSteps,
@@ -124,6 +125,7 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
   const [snapToGrid, setSnapToGrid] = useState(() => localStorage.getItem('roadmap-snap') === '1')
   const [fullscreen, setFullscreen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [dropFailed, setDropFailed] = useState(false)
   const [initialViewport] = useState(() => loadViewport(scope))
 
   // ---------- Änderungen und Verlauf ----------
@@ -264,7 +266,13 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
 
   // ---------- Hinzufügen ----------
 
-  const entriesById = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries])
+  // Über die Suche neu angelegte Einträge, bis die Liste das nächste Mal geladen wird.
+  const [createdEntries, setCreatedEntries] = useState<UserEntryResponse[]>([])
+  const allEntries = useMemo(
+    () => [...entries, ...createdEntries.filter((c) => !entries.some((e) => e.id === c.id))],
+    [createdEntries, entries],
+  )
+  const entriesById = useMemo(() => new Map(allEntries.map((e) => [e.id, e])), [allEntries])
   const placedEntries = useMemo(() => new Set(nodes.filter(isMediaNode).map((n) => n.data.entryId)), [nodes])
   const selectedNodes = nodes.filter((n) => n.selected)
   const selectedEdges = edges.filter((e) => e.selected)
@@ -386,19 +394,57 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
     [addNote, flow],
   )
 
+  /**
+   * Neues Medium aus der Suche: erst als "geplant" in die eigene Liste (falls noch nicht drin),
+   * dann auf die Roadmap. So erscheint alles auf der Roadmap automatisch auch in der Liste.
+   */
+  async function addSearchResult(item: MediaSearchResult, dropPosition?: { x: number; y: number }) {
+    const known = item.externalId
+      ? allEntries.find((e) => e.externalId !== null && mediaKey(e.sourceType, e.externalId) === mediaKey(item.sourceType, item.externalId!))
+      : undefined
+    let entry = known
+    if (!entry) {
+      try {
+        entry = await addToList(item)
+      } catch (err) {
+        // Schon in der Liste (z. B. in einem anderen Tab hinzugefügt): vorhandenen Eintrag nehmen.
+        if (!(err instanceof ApiError && err.status === 409) || !item.externalId) throw err
+        const fresh = await apiFetch<UserEntryResponse[]>(ENTRIES_PATH)
+        entry = fresh.find((e) => e.externalId !== null && mediaKey(e.sourceType, e.externalId) === mediaKey(item.sourceType, item.externalId!))
+        if (!entry) throw err
+      }
+      const created = entry
+      setCreatedEntries((list) => [...list, created])
+    }
+    addEntry(entry, dropPosition)
+    closePickerOnPhone()
+  }
+
+  function closePickerOnPhone() {
+    // Auf dem Handy liegt die Liste über dem Canvas: danach den Canvas zeigen.
+    if (window.matchMedia('(max-width: 767px)').matches) setPickerOpen(false)
+  }
+
   function onDragOver(event: DragEvent) {
-    if (!event.dataTransfer.types.includes(ENTRY_DRAG_TYPE)) return
+    const types = event.dataTransfer.types
+    if (!types.includes(ENTRY_DRAG_TYPE) && !types.includes(SEARCH_DRAG_TYPE)) return
     event.preventDefault()
     event.dataTransfer.dropEffect = 'copy'
   }
 
   function onDrop(event: DragEvent) {
-    const entryId = Number(event.dataTransfer.getData(ENTRY_DRAG_TYPE))
-    const entry = entriesById.get(entryId)
+    const flowPosition = flow.screenToFlowPosition({ x: event.clientX, y: event.clientY })
+    const position = { x: flowPosition.x - MEDIA_CARD_WIDTH / 2, y: flowPosition.y - 40 }
+    const searchPayload = event.dataTransfer.getData(SEARCH_DRAG_TYPE)
+    if (searchPayload) {
+      event.preventDefault()
+      addSearchResult(JSON.parse(searchPayload) as MediaSearchResult, position).catch(() => setDropFailed(true))
+      return
+    }
+    const entry = entriesById.get(Number(event.dataTransfer.getData(ENTRY_DRAG_TYPE)))
     if (!entry) return
     event.preventDefault()
-    const position = flow.screenToFlowPosition({ x: event.clientX, y: event.clientY })
-    addEntry(entry, { x: position.x - MEDIA_CARD_WIDTH / 2, y: position.y - 40 })
+    addEntry(entry, position)
   }
 
   function onDoubleClick(event: ReactMouseEvent) {
@@ -590,15 +636,15 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
       <div className={`${styles.frame} ${fullscreen ? styles.fullscreen : ''}`}>
         {pickerOpen && (
           <MediaPicker
-            entries={entries}
+            entries={allEntries}
             placed={placedEntries}
             appendAfter={appendTarget ? (entriesById.get(appendTarget.data.entryId)?.title ?? appendTarget.data.title) : null}
-            showMediaType={scope === 'ALL'}
-            onAdd={(entry) => {
+            mediaType={scope === 'ALL' ? null : scope}
+            onAddEntry={(entry) => {
               addEntry(entry)
-              // Auf dem Handy liegt die Liste über dem Canvas: danach den Canvas zeigen.
-              if (window.matchMedia('(max-width: 767px)').matches) setPickerOpen(false)
+              closePickerOnPhone()
             }}
+            onAddResult={(item) => addSearchResult(item)}
             onFocus={focusEntry}
             onClose={() => setPickerOpen(false)}
           />
@@ -729,6 +775,14 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
               <span className={`${styles.saveStatus} ${saveFailed ? styles.saveFailed : ''}`} role="status">
                 {saveStatus}
               </span>
+              {dropFailed && (
+                <span className={styles.saveFailed} role="alert">
+                  {t.roadmap.addFailed}{' '}
+                  <Button size="small" variant="invisible" onClick={() => setDropFailed(false)}>
+                    OK
+                  </Button>
+                </span>
+              )}
               {saveFailed && (
                 <Button size="small" variant="invisible" onClick={() => setRetryToken((n) => n + 1)}>
                   {t.common.retry}

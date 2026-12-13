@@ -1,8 +1,16 @@
 import { ArrowSwitchIcon, TagIcon, TrashIcon } from '@primer/octicons-react'
 import { IconButton } from '@primer/react'
-import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/react'
+import {
+  BaseEdge,
+  EdgeLabelRenderer,
+  getBezierPath,
+  useInternalNode,
+  type EdgeProps,
+  type InternalNode,
+} from '@xyflow/react'
 import { memo, useRef, useState } from 'react'
 import { useI18n } from '../i18n/useI18n'
+import { floatingAnchors, type NodeRect } from './floatingEdge'
 import { isSequenceEdge, type RoadmapEdge } from './model'
 import { useRoadmap } from './roadmapContext'
 import styles from './Roadmap.module.css'
@@ -36,13 +44,41 @@ function EdgeLabelInput({ initial, onDone }: { initial: string; onDone: (value: 
   )
 }
 
+/** Luft zwischen Pfeilspitze und Kartenrand, damit die Spitze sichtbar bleibt. */
+const ARROW_GAP = 3
+
+/** Rechteck aus dem internen Knoten; null, solange er noch nicht gemessen ist. */
+function nodeRect(node: InternalNode | undefined): NodeRect | null {
+  const width = node?.measured.width
+  const height = node?.measured.height
+  if (!node || !width || !height) return null
+  const { x, y } = node.internals.positionAbsolute
+  return { x, y, width, height }
+}
+
 function RoadmapEdgeView(props: EdgeProps<RoadmapEdge>) {
   const { id, source, target, selected, data, markerEnd } = props
   const { mediaIds, selectedCount, editingEdgeId, setEditingEdgeId, updateEdgeLabel, reverseEdge, removeElements } =
     useRoadmap()
   const { t } = useI18n()
-  const [path, labelX, labelY] = getBezierPath(props)
   const sequence = isSequenceEdge({ source, target }, mediaIds)
+  const sourceRect = nodeRect(useInternalNode(source))
+  const targetRect = nodeRect(useInternalNode(target))
+  // Seiten dynamisch wählen (Obsidian-Stil); ohne Maße die gespeicherten Anfasser nutzen.
+  const anchors =
+    sourceRect && targetRect ? floatingAnchors(sourceRect, targetRect, sequence ? ARROW_GAP : 0) : null
+  const [path, labelX, labelY] = getBezierPath(
+    anchors
+      ? {
+          sourceX: anchors.source.x,
+          sourceY: anchors.source.y,
+          sourcePosition: anchors.source.position,
+          targetX: anchors.target.x,
+          targetY: anchors.target.y,
+          targetPosition: anchors.target.position,
+        }
+      : props,
+  )
   const label = data?.label ?? ''
   const editing = editingEdgeId === id
   const showToolbar = selected && selectedCount === 1 && !editing

@@ -47,7 +47,11 @@ const responses: Record<string, unknown> = {
   '/users/me': { id: 1, username: 'a_user_with_a_really_long_name', admin: true },
   '/media/entries': entries,
   '/media/available-types': ['ANIME', 'MANGA', 'SERIES', 'MOVIE', 'BOOK'],
-  '/media/search': Array.from({ length: 5 }, (_, i) => item(i)),
+  // Die ersten fünf sind schon in der Liste, das letzte ist neu.
+  '/media/search': [
+    ...Array.from({ length: 5 }, (_, i) => item(i)),
+    { ...item(1), title: 'Brand New Movie', mediaType: 'MOVIE', externalId: '900' },
+  ],
   '/media/items': item(0),
   '/admin/codeword': { codeword: 'secret' },
   '/roadmaps/ALL': roadmap,
@@ -58,6 +62,14 @@ const responses: Record<string, unknown> = {
 export async function mockApi(page: Page, { loggedIn = true } = {}) {
   await page.route(`${API}/**`, (route) => {
     if (!loggedIn) return route.fulfill({ status: 401, body: '' })
+    const request = route.request()
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/media/entries') {
+      // Neuer Eintrag landet wie im Backend als "geplant" in der Liste.
+      const body = request.postDataJSON() as object
+      return route.fulfill({
+        json: { ...body, id: 99, status: 'PLANNED', rating: null, note: null, addedAt: '2026-12-13T10:00:00Z', mediaItemid: 99 },
+      })
+    }
     const body = responses[new URL(route.request().url()).pathname]
     return body === undefined ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ json: body })
   })
