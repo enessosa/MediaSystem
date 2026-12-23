@@ -10,6 +10,8 @@ import jakarta.validation.Valid;
 import lombok.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.session.SessionInformation;
+import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,9 +23,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
     private final UserService userService;
+    private final SessionRegistry sessionRegistry;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, SessionRegistry sessionRegistry) {
         this.userService = userService;
+        this.sessionRegistry = sessionRegistry;
     }
 
     /**
@@ -51,8 +55,8 @@ public class UserController {
     }
 
     /**
-     * Löscht den Account des eingeloggten Nutzers und beendet danach die Session - sonst hinge eine
-     * Session an einem User, den es nicht mehr gibt.
+     * Löscht den Account des eingeloggten Nutzers und beendet danach alle seine Sessions, auch auf anderen
+     * Geräten - sonst hinge eine Session an einem User, den es nicht mehr gibt.
      * @param request das Passwort zur Bestätigung
      * @param authentication der eingeloggte Nutzer
      * @param httpServletRequest die Anfrage, deren Session beendet wird
@@ -65,6 +69,7 @@ public class UserController {
                                                        HttpServletRequest httpServletRequest,
                                                        HttpServletResponse httpServletResponse) {
         userService.deleteAccount(authentication.getName(), request.password());
+        sessionRegistry.getAllSessions(authentication.getPrincipal(), false).forEach(SessionInformation::expireNow);
         new SecurityContextLogoutHandler().logout(httpServletRequest, httpServletResponse, authentication);
         return ResponseEntity.noContent().build();
     }

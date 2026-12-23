@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.SecurityContextRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,6 +35,9 @@ class AuthControllerTest {
 
     @Mock
     private SecurityContextRepository securityContextRepository;
+
+    @Mock
+    private SessionAuthenticationStrategy sessionStrategy;
 
     @InjectMocks
     private AuthController authController;
@@ -65,6 +69,7 @@ class AuthControllerTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEqualTo(authentication);
+        verify(sessionStrategy).onAuthentication(authentication, httpRequest, httpResponse);
         verify(securityContextRepository)
                 .saveContext(any(SecurityContext.class), eq(httpRequest), eq(httpResponse));
     }
