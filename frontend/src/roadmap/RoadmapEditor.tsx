@@ -399,9 +399,11 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
    * dann auf die Roadmap. So erscheint alles auf der Roadmap automatisch auch in der Liste.
    */
   async function addSearchResult(item: MediaSearchResult, dropPosition?: { x: number; y: number }) {
-    const known = item.externalId
-      ? allEntries.find((e) => e.externalId !== null && mediaKey(e.sourceType, e.externalId) === mediaKey(item.sourceType, item.externalId!))
-      : undefined
+    const isSameMedia = (e: UserEntryResponse) =>
+      e.externalId !== null &&
+      item.externalId !== null &&
+      mediaKey(e.sourceType, e.externalId, e.mediaType) === mediaKey(item.sourceType, item.externalId, item.mediaType)
+    const known = allEntries.find(isSameMedia)
     let entry = known
     if (!entry) {
       try {
@@ -410,7 +412,7 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
         // Schon in der Liste (z. B. in einem anderen Tab hinzugefügt): vorhandenen Eintrag nehmen.
         if (!(err instanceof ApiError && err.status === 409) || !item.externalId) throw err
         const fresh = await apiFetch<UserEntryResponse[]>(ENTRIES_PATH)
-        entry = fresh.find((e) => e.externalId !== null && mediaKey(e.sourceType, e.externalId) === mediaKey(item.sourceType, item.externalId!))
+        entry = fresh.find(isSameMedia)
         if (!entry) throw err
       }
       const created = entry

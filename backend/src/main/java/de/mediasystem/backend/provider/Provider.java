@@ -14,6 +14,17 @@ public interface Provider {
     MediaItem fetchById(String id);
 
     /**
+     * Wie {@link #fetchById(String)}, aber mit bekanntem Medientyp. Nur nötig für Provider, deren IDs erst
+     * zusammen mit dem Typ eindeutig sind (TMDB).
+     * @param id die externe ID
+     * @param mediaType der gesuchte Typ, null wenn unbekannt
+     * @return das Medium oder null, wenn es keins gibt
+     */
+    default MediaItem fetchById(String id, MediaType mediaType) {
+        return fetchById(id);
+    }
+
+    /**
      * Welche MediaTypes dieser Provider liefern kann. Erlaubt MediaService, bei einer
      * Suche mit MediaType-Filter nur die relevanten Provider anzufragen statt alle.
      * @return die abgedeckten MediaTypes

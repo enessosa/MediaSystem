@@ -232,7 +232,7 @@ class MediaServiceTest {
         User testUser = new User();
         testUser.setUsername("testuser");
 
-        when(sourceRepository.findBySourceTypeAndExternalId(SourceType.ANILIST, "1"))
+        when(sourceRepository.findBySourceTypeAndExternalIdAndMediaType(SourceType.ANILIST, "1", MediaType.MANGA))
                 .thenReturn(Optional.empty());
         when(mediaItemRepository.save(any(MediaItem.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -280,7 +280,7 @@ class MediaServiceTest {
         mediaService.addToUserList(second, userId);
 
         // Ebene-1-Duplikat-Prüfung darf für MANUAL nie greifen (kein externes Original zum Abgleichen).
-        verify(sourceRepository, never()).findBySourceTypeAndExternalId(any(), any());
+        verify(sourceRepository, never()).findBySourceTypeAndExternalIdAndMediaType(any(), any(), any());
 
         List<UserEntry> entries = savedEntries.getAllValues();
         assertThat(entries).hasSize(2);
@@ -464,11 +464,11 @@ class MediaServiceTest {
         source.setMediaItem(game);
         game.getSources().add(source);
 
-        when(rawgProvider.fetchById("3498")).thenReturn(game);
+        when(rawgProvider.fetchById("3498", MediaType.GAME)).thenReturn(game);
         MediaService service = new MediaService(List.of(rawgProvider), mediaItemRepository,
                 sourceRepository, userEntryRepository, userRepository);
 
-        MediaSearchResult result = service.fetchMediaDetail(SourceType.RAWG, "3498");
+        MediaSearchResult result = service.fetchMediaDetail(SourceType.RAWG, "3498", MediaType.GAME);
 
         assertThat(result.title()).isEqualTo("Grand Theft Auto V");
         assertThat(result.sourceType()).isEqualTo(SourceType.RAWG);
@@ -483,7 +483,7 @@ class MediaServiceTest {
         MediaService service = new MediaService(List.of(rawgProvider), mediaItemRepository,
                 sourceRepository, userEntryRepository, userRepository);
 
-        assertThatThrownBy(() -> service.fetchMediaDetail(SourceType.TMDB, "603"))
+        assertThatThrownBy(() -> service.fetchMediaDetail(SourceType.TMDB, "603", MediaType.MOVIE))
                 .isInstanceOf(MediaNotFoundException.class);
     }
 
@@ -492,17 +492,17 @@ class MediaServiceTest {
         Provider rawgProvider = mock(Provider.class);
         when(rawgProvider.isAvailable()).thenReturn(true);
         when(rawgProvider.supportedSourceType()).thenReturn(SourceType.RAWG);
-        when(rawgProvider.fetchById("999")).thenReturn(null);
+        when(rawgProvider.fetchById("999", MediaType.GAME)).thenReturn(null);
         MediaService service = new MediaService(List.of(rawgProvider), mediaItemRepository,
                 sourceRepository, userEntryRepository, userRepository);
 
-        assertThatThrownBy(() -> service.fetchMediaDetail(SourceType.RAWG, "999"))
+        assertThatThrownBy(() -> service.fetchMediaDetail(SourceType.RAWG, "999", MediaType.GAME))
                 .isInstanceOf(MediaNotFoundException.class);
     }
 
     @Test
     void fetchMediaDetailNullSourceTypeThrowsMediaNotFoundException() {
-        assertThatThrownBy(() -> mediaService.fetchMediaDetail(null, "123"))
+        assertThatThrownBy(() -> mediaService.fetchMediaDetail(null, "123", null))
                 .isInstanceOf(MediaNotFoundException.class);
     }
 
@@ -575,8 +575,8 @@ class MediaServiceTest {
         MediaService service = new MediaService(List.of(rawgProvider), mediaItemRepository,
                 sourceRepository, userEntryRepository, userRepository);
 
-        assertThatThrownBy(() -> service.fetchMediaDetail(SourceType.RAWG, "3498"))
+        assertThatThrownBy(() -> service.fetchMediaDetail(SourceType.RAWG, "3498", MediaType.GAME))
                 .isInstanceOf(MediaNotFoundException.class);
-        verify(rawgProvider, never()).fetchById(any());
+        verify(rawgProvider, never()).fetchById(any(), any());
     }
 }

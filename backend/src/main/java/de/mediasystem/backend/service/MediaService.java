@@ -133,8 +133,8 @@ public class MediaService {
     public UserEntryResponse addToUserList(AddToListRequest result, Long userId) {
         Optional<Source> optionalSource = result.sourceType() == SourceType.MANUAL
                 ? Optional.empty()
-                : sourceRepository.findBySourceTypeAndExternalId(result.sourceType(),
-                result.externalId());
+                : sourceRepository.findBySourceTypeAndExternalIdAndMediaType(result.sourceType(),
+                result.externalId(), result.mediaType());
 
         MediaItem item;
         if (optionalSource.isPresent()) {
@@ -259,16 +259,17 @@ public class MediaService {
      * method to fetch mediadetails.
      * @param sourceType type
      * @param externalId id
+     * @param mediaType der Medientyp, null wenn unbekannt (z.B. alte Links)
      * @return the item details
      */
-    public MediaSearchResult fetchMediaDetail(SourceType sourceType, String externalId) {
+    public MediaSearchResult fetchMediaDetail(SourceType sourceType, String externalId, MediaType mediaType) {
         if (sourceType == null || externalId == null) {
             throw new MediaNotFoundException();
         }
 
         for (Provider provider : providers) {
             if (provider.isAvailable() && provider.supportedSourceType() == sourceType) {
-                MediaItem item = provider.fetchById(externalId);
+                MediaItem item = provider.fetchById(externalId, mediaType);
                 if (item == null) {
                     throw new MediaNotFoundException();
                 }
