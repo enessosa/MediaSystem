@@ -14,9 +14,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 @Service
 public class OpenLibraryProvider implements Provider {
+
+    /** Werk-Keys von OpenLibrary, z.B. "/works/OL45804W". */
+    private static final Pattern WORK_KEY = Pattern.compile("/works/OL[0-9]{1,20}W");
 
     private final RestClient restClient;
 
@@ -37,6 +41,10 @@ public class OpenLibraryProvider implements Provider {
 
     @Override
     public MediaItem fetchById(String id) {
+        // Der Key wird direkt zur Request-URL und kommt vom Client - deshalb nur echte Werk-Keys durchlassen.
+        if (!WORK_KEY.matcher(id).matches()) {
+            return null;
+        }
         try {
             OpenLibraryWorkDetail detail = restClient.get()
                     .uri(id + ".json")
