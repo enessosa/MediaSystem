@@ -36,9 +36,12 @@ export interface UserEntryResponse {
   externalId: string | null
 }
 
-/** Natürlicher Schlüssel eines Mediums über alle Systeme hinweg – verbindet Suchergebnisse mit Listeneinträgen. */
-export function mediaKey(sourceType: SourceType, externalId: string): string {
-  return `${sourceType}:${externalId}`
+/**
+ * Natürlicher Schlüssel eines Mediums über alle Systeme hinweg – verbindet Suchergebnisse mit Listeneinträgen.
+ * Der Typ gehört dazu, weil TMDB dieselbe ID für einen Film und eine Serie vergeben kann.
+ */
+export function mediaKey(sourceType: SourceType, externalId: string, mediaType: MediaType): string {
+  return `${sourceType}:${mediaType}:${externalId}`
 }
 
 export type AddToListRequest = MediaSearchResult
@@ -55,8 +58,9 @@ export function searchPath(query: string, mediaTypes: MediaType[]): string {
   return `/media/search?${params}`
 }
 
-export function mediaDetailPath(sourceType: string, externalId: string): string {
+export function mediaDetailPath(sourceType: string, externalId: string, mediaType: string | null): string {
   const params = new URLSearchParams({ sourceType, externalId })
+  if (mediaType) params.set('mediaType', mediaType)
   return `/media/items?${params}`
 }
 

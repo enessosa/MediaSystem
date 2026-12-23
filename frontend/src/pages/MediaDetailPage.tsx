@@ -1,7 +1,7 @@
 import { ArrowLeftIcon, PencilIcon, StarFillIcon, TrashIcon } from '@primer/octicons-react'
 import { Button, Heading, Label, Stack, useConfirm } from '@primer/react'
 import { useState, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import {
   deleteEntry,
   ENTRIES_PATH,
@@ -65,7 +65,10 @@ function DetailView({ title, meta, coverUrl, description, source, children }: De
 }
 
 function ExternalMediaDetail({ sourceType, externalId }: { sourceType: string; externalId: string }) {
-  const { data: item, error, isLoading, reload } = useApi<MediaSearchResult>(mediaDetailPath(sourceType, externalId))
+  const [searchParams] = useSearchParams()
+  const { data: item, error, isLoading, reload } = useApi<MediaSearchResult>(
+    mediaDetailPath(sourceType, externalId, searchParams.get('mediaType')),
+  )
   const listed = useListedEntries()
   const { t } = useI18n()
 
@@ -82,7 +85,7 @@ function ExternalMediaDetail({ sourceType, externalId }: { sourceType: string; e
       source={item.sourceType}
     >
       <div>
-        <AddToListButton item={item} entryId={listed.get(mediaKey(item.sourceType, externalId))} />
+        <AddToListButton item={item} entryId={listed.get(mediaKey(item.sourceType, externalId, item.mediaType))} />
       </div>
     </DetailView>
   )
