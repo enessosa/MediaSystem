@@ -115,9 +115,9 @@ function SearchPage() {
           <ul className={listStyles.list} aria-label={t.search.results}>
             {pageResults.map((item, index) => (
               <SearchResultRow
-                key={`${item.sourceType}-${item.externalId ?? index}`}
+                key={`${item.sourceType}-${item.mediaType}-${item.externalId ?? index}`}
                 item={item}
-                entryId={item.externalId ? listed.get(mediaKey(item.sourceType, item.externalId)) : undefined}
+                entryId={item.externalId ? listed.get(mediaKey(item.sourceType, item.externalId, item.mediaType)) : undefined}
               />
             ))}
           </ul>

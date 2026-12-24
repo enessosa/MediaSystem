@@ -13,7 +13,7 @@ export function mediaMeta({ mediaType, releaseYear, creator }: MetaSource, t: Tr
 
 export function externalDetailUrl(item: MediaSearchResult): string | null {
   if (!item.externalId) return null
-  return `/media/${item.sourceType}/${encodeURIComponent(item.externalId)}`
+  return `/media/${item.sourceType}/${encodeURIComponent(item.externalId)}?mediaType=${item.mediaType}`
 }
 
 export function plainText(html: string): string {

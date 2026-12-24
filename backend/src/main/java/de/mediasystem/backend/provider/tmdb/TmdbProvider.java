@@ -48,32 +48,48 @@ public class TmdbProvider implements Provider {
         return mapToMediaItems(response);
     }
 
+    /**
+     * Ohne Medientyp ist die ID mehrdeutig: erst als Film versuchen, dann als Serie.
+     * @param id die TMDB-ID
+     * @return der Film, sonst die Serie, sonst null
+     */
     @Override
     public MediaItem fetchById(String id) {
+        MediaItem movie = fetchMovie(id);
+        return movie != null ? movie : fetchSeries(id);
+    }
+
+    @Override
+    public MediaItem fetchById(String id, MediaType mediaType) {
+        return switch (mediaType) {
+            case null -> fetchById(id);
+            case MOVIE -> fetchMovie(id);
+            case SERIES -> fetchSeries(id);
+            default -> null;
+        };
+    }
+
+    private MediaItem fetchMovie(String id) {
+        TmdbDetailResponse movie = fetchDetail("/movie/{id}", id);
+        return movie == null ? null : buildMediaItem(movie.id(), movie.title(), movie.overview(),
+                movie.releaseDate(), movie.posterPath(), true);
+    }
+
+    private MediaItem fetchSeries(String id) {
+        TmdbDetailResponse series = fetchDetail("/tv/{id}", id);
+        return series == null ? null : buildMediaItem(series.id(), series.name(), series.overview(),
+                series.firstAirDate(), series.posterPath(), false);
+    }
+
+    private TmdbDetailResponse fetchDetail(String path, String id) {
         try {
-            TmdbDetailResponse movie = restClient.get()
-                    .uri(uriBuilder -> uriBuilder.path("/movie/{id}").build(id))
+            return restClient.get()
+                    .uri(uriBuilder -> uriBuilder.path(path).build(id))
                     .retrieve()
                     .body(TmdbDetailResponse.class);
-            if (movie == null) {
-                return null;
-            }
-            return buildMediaItem(movie.id(), movie.title(), movie.overview(),
-                    movie.releaseDate(), movie.posterPath(), true);
-        } catch (HttpClientErrorException.NotFound movieNotFound) {
-            try {
-                TmdbDetailResponse series = restClient.get()
-                        .uri(uriBuilder -> uriBuilder.path("/tv/{id}").build(id))
-                        .retrieve()
-                        .body(TmdbDetailResponse.class);
-                if (series == null) {
-                    return null;
-                }
-                return buildMediaItem(series.id(), series.name(), series.overview(),
-                        series.firstAirDate(), series.posterPath(), false);
-            } catch (HttpClientErrorException.NotFound seriesNotFound) {
-                return null;
-            }
+        } catch (HttpClientErrorException.NotFound notFound) {
+            // TMDB antwortet bei unbekannter ID mit echtem HTTP 404.
+            return null;
         }
     }
 

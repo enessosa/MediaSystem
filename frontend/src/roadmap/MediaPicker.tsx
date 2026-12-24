@@ -93,7 +93,7 @@ function SearchPanel({ entries, placed, mediaType, onAddEntry, onAddResult, onFo
   // Suchergebnisse, die schon in der Liste sind, über den natürlichen Schlüssel zuordnen.
   const listed = new Map<string, UserEntryResponse>()
   for (const entry of entries) {
-    if (entry.externalId !== null) listed.set(mediaKey(entry.sourceType, entry.externalId), entry)
+    if (entry.externalId !== null) listed.set(mediaKey(entry.sourceType, entry.externalId, entry.mediaType), entry)
   }
 
   function submit(event: FormEvent) {
@@ -158,7 +158,7 @@ function SearchPanel({ entries, placed, mediaType, onAddEntry, onAddResult, onFo
       {results && results.length > 0 && (
         <ul className={styles.pickerList} aria-label={t.roadmap.searchResults}>
           {results.map((item, index) => {
-            const key = item.externalId ? mediaKey(item.sourceType, item.externalId) : `manual-${index}`
+            const key = item.externalId ? mediaKey(item.sourceType, item.externalId, item.mediaType) : `manual-${index}`
             const entry = item.externalId ? listed.get(key) : undefined
             const isPlaced = entry !== undefined && placed.has(entry.id)
             const isPending = pending.has(key)

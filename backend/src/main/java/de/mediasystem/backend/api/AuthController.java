@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -22,10 +23,13 @@ public class AuthController {
 
     private final AuthService authService;
     private final SecurityContextRepository repository;
+    private final SessionAuthenticationStrategy sessionStrategy;
 
-    public AuthController(AuthService authService, SecurityContextRepository repository) {
+    public AuthController(AuthService authService, SecurityContextRepository repository,
+                          SessionAuthenticationStrategy sessionStrategy) {
         this.authService = authService;
         this.repository = repository;
+        this.sessionStrategy = sessionStrategy;
     }
 
     @PostMapping("/auth/register")
@@ -34,7 +38,8 @@ public class AuthController {
     }
 
     /**
-     * Loggt einen Nutzer per Username ein und persistiert die Server-Side Session.
+     * Loggt einen Nutzer per Username ein und persistiert die Server-Side Session. Eine schon bestehende
+     * Session bekommt dabei eine neue ID (Schutz vor Session-Fixation).
      * @param request Login-Credentials
      * @param httpServletRequest die eingehende HTTP-Anfrage, für die die Session gespeichert wird
      * @param httpServletResponse die HTTP-Antwort, in die das Session-Cookie geschrieben wird
@@ -45,6 +50,7 @@ public class AuthController {
                                                          HttpServletRequest httpServletRequest,
                                                          HttpServletResponse httpServletResponse) {
         Authentication auth = authService.login(request);
+        sessionStrategy.onAuthentication(auth, httpServletRequest, httpServletResponse);
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(auth);
         repository.saveContext(context, httpServletRequest, httpServletResponse);

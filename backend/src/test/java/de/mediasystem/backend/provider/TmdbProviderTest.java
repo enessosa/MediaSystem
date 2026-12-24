@@ -7,16 +7,29 @@ import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.provider.tmdb.TmdbProvider;
 import de.mediasystem.backend.provider.tmdb.TmdbSearchResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class TmdbProviderTest {
 
+    private static final org.springframework.http.MediaType JSON = org.springframework.http.MediaType.APPLICATION_JSON;
+    private static final String MOVIE_42 = "{\"id\":42,\"title\":\"Der Film\",\"release_date\":\"1999-03-30\"}";
+    private static final String SERIES_42 = "{\"id\":42,\"name\":\"Die Serie\",\"first_air_date\":\"2008-01-20\"}";
+
     private final TmdbProvider tmdbProvider = new TmdbProvider(mock(RestClient.class), "test-key");
+
+    private final RestClient.Builder builder = RestClient.builder().baseUrl("https://api.example.org");
+    private final MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+    private final TmdbProvider httpProvider = new TmdbProvider(builder.build(), "test-key");
 
     @Test
     void mapToMediaItemsMapsMovie() {
@@ -141,5 +154,42 @@ class TmdbProviderTest {
     void isAvailableWithoutApiKeyReturnsFalse() {
         assertThat(new TmdbProvider(mock(RestClient.class), "").isAvailable()).isFalse();
         assertThat(new TmdbProvider(mock(RestClient.class), "   ").isAvailable()).isFalse();
+    }
+
+    @Test
+    void fetchByIdWithMediaTypeOnlyAsksForThatType() {
+        server.expect(requestTo("https://api.example.org/tv/42")).andRespond(withSuccess(SERIES_42, JSON));
+        server.expect(requestTo("https://api.example.org/movie/42")).andRespond(withSuccess(MOVIE_42, JSON));
+
+        MediaItem series = httpProvider.fetchById("42", MediaType.SERIES);
+        MediaItem movie = httpProvider.fetchById("42", MediaType.MOVIE);
+
+        assertThat(series.getTitle()).isEqualTo("Die Serie");
+        assertThat(series.getMediaType()).isEqualTo(MediaType.SERIES);
+        assertThat(movie.getTitle()).isEqualTo("Der Film");
+        assertThat(movie.getMediaType()).isEqualTo(MediaType.MOVIE);
+        server.verify();
+    }
+
+    @Test
+    void fetchByIdUnknownMovieDoesNotFallBackToSeries() {
+        server.expect(requestTo("https://api.example.org/movie/42")).andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+        assertThat(httpProvider.fetchById("42", MediaType.MOVIE)).isNull();
+        server.verify();
+    }
+
+    @Test
+    void fetchByIdWithoutMediaTypeTriesMovieThenSeries() {
+        server.expect(requestTo("https://api.example.org/movie/42")).andRespond(withStatus(HttpStatus.NOT_FOUND));
+        server.expect(requestTo("https://api.example.org/tv/42")).andRespond(withSuccess(SERIES_42, JSON));
+
+        assertThat(httpProvider.fetchById("42", null).getMediaType()).isEqualTo(MediaType.SERIES);
+        server.verify();
+    }
+
+    @Test
+    void fetchByIdUnsupportedMediaTypeReturnsNullWithoutRequest() {
+        assertThat(httpProvider.fetchById("42", MediaType.BOOK)).isNull();
     }
 }

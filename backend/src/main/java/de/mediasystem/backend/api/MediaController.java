@@ -118,9 +118,18 @@ public class MediaController {
         return ResponseEntity.ok(mediaService.getAvailableMediaTypes());
     }
 
+    /**
+     * Details zu einem Medium bei seinem Provider.
+     * @param sourceType der Provider
+     * @param externalId die ID beim Provider
+     * @param mediaType der Medientyp; ohne ihn ist eine TMDB-ID mehrdeutig (Film oder Serie)
+     * @return das Medium
+     */
     @GetMapping("/media/items")
     public ResponseEntity<@NonNull MediaSearchResult> getMediaDetail(@RequestParam SourceType sourceType,
-                                                                  @RequestParam String externalId) {
-        return ResponseEntity.ok(mediaService.fetchMediaDetail(sourceType, externalId));
+                                                                  @RequestParam String externalId,
+                                                                  @RequestParam(required = false)
+                                                                  MediaType mediaType) {
+        return ResponseEntity.ok(mediaService.fetchMediaDetail(sourceType, externalId, mediaType));
     }
 }
