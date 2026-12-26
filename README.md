@@ -206,7 +206,7 @@ External API integrations sit behind a `Provider` interface, so the service laye
 
 ### Architecture decisions
 
-The decisions that matter are recorded as ADRs, with the alternatives and the trade-offs. Click a card to read the full record.
+The decisions that matter are recorded as [ADRs](Documentation/ADRs), with the alternatives and the trade-offs. Click a card to read the full record.
 
 <p>
   <a href="Documentation/ADRs/ADR-001.md"><img src="docs/images/adr/adr-001.svg" width="49%" alt="ADR-001: CI from day one"></a>
@@ -220,7 +220,7 @@ The decisions that matter are recorded as ADRs, with the alternatives and the tr
   <a href="Documentation/ADRs/ADR-009.md"><img src="docs/images/adr/adr-009.svg" width="49%" alt="ADR-009: nginx as reverse proxy"></a>
   <a href="Documentation/ADRs/ADR-010.md"><img src="docs/images/adr/adr-010.svg" width="49%" alt="ADR-010: Prebuilt images"></a>
   <a href="Documentation/ADRs/ADR-011.md"><img src="docs/images/adr/adr-011.svg" width="49%" alt="ADR-011: Accounts without email"></a>
-  <a href="Documentation/ADRs"><img src="docs/images/adr/all.svg" width="49%" alt="ADRs: All decisions"></a>
+  <a href="Documentation/ADRs/ADR-012.md"><img src="docs/images/adr/adr-012.svg" width="49%" alt="ADR-012: Sessions stay, no JWT"></a>
 </p>
 
 ### Current diagrams
