@@ -10,7 +10,7 @@ This is primarily a **learning project**. The goal isn't just to ship a feature-
 - designing an architecture (layered, provider/repository interfaces, ADRs for the decisions that matter)
 - building it properly (Java/Spring Boot backend, React/TypeScript frontend, Postgres, tested)
 - running it in CI
-- running and operating it myself (Docker, nginx as reverse proxy; HTTPS still open, see [Roadmap](#roadmap))
+- running and operating it myself (Docker, nginx as reverse proxy)
 
 It is meant to be run locally or privately for yourself and a few friends – there is no public instance.
 
@@ -19,6 +19,11 @@ It is meant to be run locally or privately for yourself and a few friends – th
 | ![Search](Documentation/Screenshots/search.png) | ![My list](Documentation/Screenshots/my-list.png) |
 
 ## Features
+
+![Features: search across providers, personal list, roadmap, detail pages, accounts, signup cap, admin, works on phones](docs/images/features.svg)
+
+<details>
+<summary>Read the details</summary>
 
 - **Search across providers** – AniList (anime, manga), TMDB (series, movies), RAWG (games) and OpenLibrary (books), optionally filtered by media type. Results already on your list are marked as such.
 - **Personal list** – status (planned / in progress / completed / dropped), rating 1–10 and notes per entry; filter by status and type, sort by date or rating.
@@ -29,17 +34,44 @@ It is meant to be run locally or privately for yourself and a few friends – th
 - **Roadmap** – a canvas like in Obsidian to plan in which order you consume your media: cover cards connected by arrows, notes pinned with dashed lines. One overview roadmap plus an independent one per media type.
 - **Works on phones** – the web UI adapts to narrow screens (from 320px wide) without changing the desktop layout.
 
+</details>
+
 ## Tech Stack
 
-| Area | Technology |
-|---|---|
-| Backend | Java 25, Spring Boot 4, Maven |
-| Frontend | React 19, TypeScript, Vite, [Primer React](https://primer.style/react) (GitHub's design system), React Router |
-| Database | Postgres 17, Flyway migrations |
-| Auth | Spring Security, server-side sessions with CSRF protection (JWT planned) |
-| External APIs | AniList, TMDB, RAWG, OpenLibrary |
-| CI | GitHub Actions (backend: build + tests, frontend: lint + build) |
-| Deployment | Docker, Docker Compose, nginx as reverse proxy |
+**Backend**
+
+![Java 25](https://img.shields.io/badge/Java%2025-E76F00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot%204-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring%20Security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
+
+**Frontend**
+
+![React 19](https://img.shields.io/badge/React%2019-20232A?style=for-the-badge&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![React Router](https://img.shields.io/badge/React%20Router-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)
+![Primer React](https://img.shields.io/badge/Primer%20React-24292F?style=for-the-badge&logo=github&logoColor=white)
+
+**Database**
+
+![Postgres 17](https://img.shields.io/badge/Postgres%2017-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Flyway](https://img.shields.io/badge/Flyway-CC0200?style=for-the-badge&logo=flyway&logoColor=white)
+
+**External APIs**
+
+![AniList](https://img.shields.io/badge/AniList-02A9FF?style=for-the-badge&logo=anilist&logoColor=white)
+![TMDB](https://img.shields.io/badge/TMDB-01B4E4?style=for-the-badge&logo=themoviedatabase&logoColor=white)
+![RAWG](https://img.shields.io/badge/RAWG-151515?style=for-the-badge)
+![OpenLibrary](https://img.shields.io/badge/OpenLibrary-8B5E3C?style=for-the-badge)
+
+**CI and deployment**
+
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![nginx](https://img.shields.io/badge/nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
+
+Login uses server-side sessions with CSRF protection.
 
 ## Getting Started
 
@@ -168,27 +200,32 @@ learn-progress/  short write-ups of concepts I learned along the way
 
 ## Architecture
 
-![Architecture](Documentation/Diagrams/UML-Component-Diagram/UML-Component-Diagram.jpg)
+![Architecture](docs/diagrams/architecture-component.svg)
 
 External API integrations sit behind a `Provider` interface, so the service layer never depends on a specific provider and adding or removing an API only touches the implementation layer – see [ADR-002](Documentation/ADRs/ADR-002.md).
 
-Architecture decisions are recorded as ADRs in [`Documentation/ADRs`](Documentation/ADRs):
+### Architecture decisions
 
-- [ADR-001](Documentation/ADRs/ADR-001.md) – CI pipeline from day one
-- [ADR-002](Documentation/ADRs/ADR-002.md) – layered architecture with provider/repository interfaces
-- [ADR-003](Documentation/ADRs/ADR-003.md) – Postgres
-- [ADR-004](Documentation/ADRs/ADR-004.md) – Flyway for migrations
-- [ADR-005](Documentation/ADRs/ADR-005.md) – sessions first, JWT later
-- [ADR-006](Documentation/ADRs/ADR-006.md) – Primer React as UI component library
-- [ADR-007](Documentation/ADRs/ADR-007.md) – no public hosting, local/private deployment only
-- [ADR-008](Documentation/ADRs/ADR-008.md) – open registration without codeword, first user becomes admin
-- [ADR-009](Documentation/ADRs/ADR-009.md) – nginx as reverse proxy, frontend and API on one origin
-- [ADR-010](Documentation/ADRs/ADR-010.md) – prebuilt images via GitHub Container Registry
-- [ADR-011](Documentation/ADRs/ADR-011.md) – accounts without email address
+The decisions that matter are recorded as ADRs, with the alternatives and the trade-offs. Click a card to read the full record.
+
+<p>
+  <a href="Documentation/ADRs/ADR-001.md"><img src="docs/images/adr/adr-001.svg" width="49%" alt="ADR-001: CI from day one"></a>
+  <a href="Documentation/ADRs/ADR-002.md"><img src="docs/images/adr/adr-002.svg" width="49%" alt="ADR-002: Layers and interfaces"></a>
+  <a href="Documentation/ADRs/ADR-003.md"><img src="docs/images/adr/adr-003.svg" width="49%" alt="ADR-003: Postgres"></a>
+  <a href="Documentation/ADRs/ADR-004.md"><img src="docs/images/adr/adr-004.svg" width="49%" alt="ADR-004: Flyway for migrations"></a>
+  <a href="Documentation/ADRs/ADR-005.md"><img src="docs/images/adr/adr-005.svg" width="49%" alt="ADR-005: Sessions first, JWT later"></a>
+  <a href="Documentation/ADRs/ADR-006.md"><img src="docs/images/adr/adr-006.svg" width="49%" alt="ADR-006: Primer React for the UI"></a>
+  <a href="Documentation/ADRs/ADR-007.md"><img src="docs/images/adr/adr-007.svg" width="49%" alt="ADR-007: No public hosting"></a>
+  <a href="Documentation/ADRs/ADR-008.md"><img src="docs/images/adr/adr-008.svg" width="49%" alt="ADR-008: First user becomes admin"></a>
+  <a href="Documentation/ADRs/ADR-009.md"><img src="docs/images/adr/adr-009.svg" width="49%" alt="ADR-009: nginx as reverse proxy"></a>
+  <a href="Documentation/ADRs/ADR-010.md"><img src="docs/images/adr/adr-010.svg" width="49%" alt="ADR-010: Prebuilt images"></a>
+  <a href="Documentation/ADRs/ADR-011.md"><img src="docs/images/adr/adr-011.svg" width="49%" alt="ADR-011: Accounts without email"></a>
+  <a href="Documentation/ADRs"><img src="docs/images/adr/all.svg" width="49%" alt="ADRs: All decisions"></a>
+</p>
 
 ### Current diagrams
 
-These diagrams are generated from the current code as PlantUML sources in [`docs/diagrams`](docs/diagrams) (overview: [`docs/diagrams/README.md`](docs/diagrams/README.md)). Unlike the planning diagrams below, they describe the system as it is implemented.
+These diagrams are generated from the current code as PlantUML sources in [`docs/diagrams`](docs/diagrams) (overview: [`docs/diagrams/README.md`](docs/diagrams/README.md)). Unlike the [planning diagrams](Documentation/Diagrams/README.md), they describe the system as it is implemented.
 
 <table>
   <tr>
@@ -207,38 +244,20 @@ Click a diagram to open it in full size.
 
 ## Planning & Design
 
-Before writing any code, I deliberately spent time designing the system: modeling the domain, mapping out workflows, and thinking through the architecture and deployment up front rather than figuring it out along the way. That planning is captured in the following diagrams (in [`Documentation/Diagrams`](Documentation/Diagrams)):
+Before writing any code, I deliberately spent time designing the system: modeling the domain, mapping out workflows, and thinking through the architecture and deployment up front rather than figuring it out along the way.
 
-> These diagrams reflect the planning phase. Some details have changed since (e.g. the admin role, games via RAWG, account management), so the code is the source of truth where they differ.
+**[See how it looked in the plan →](Documentation/Diagrams/README.md)** (use cases, components, classes, packages, sequence, deployment, ER and activity diagrams)
 
-<table>
-  <tr>
-    <td align="center"><a href="Documentation/Diagrams/UML-UseCase-Diagram/UML-UseCase-Diagram.jpg"><img src="Documentation/Diagrams/UML-UseCase-Diagram/UML-UseCase-Diagram.jpg" width="240" alt="Use Case diagram"></a><br>Use Case</td>
-    <td align="center"><a href="Documentation/Diagrams/UML-Component-Diagram/UML-Component-Diagram.jpg"><img src="Documentation/Diagrams/UML-Component-Diagram/UML-Component-Diagram.jpg" width="240" alt="Component diagram"></a><br>Component</td>
-    <td align="center"><a href="Documentation/Diagrams/UML-Class-Diagram/Class-Diagram.jpg"><img src="Documentation/Diagrams/UML-Class-Diagram/Class-Diagram.jpg" width="240" alt="Class diagram"></a><br>Class</td>
-  </tr>
-  <tr>
-    <td align="center"><a href="Documentation/Diagrams/UML-Package-Diagram/Package-Diagram.jpg"><img src="Documentation/Diagrams/UML-Package-Diagram/Package-Diagram.jpg" width="240" alt="Package diagram"></a><br>Package</td>
-    <td align="center"><a href="Documentation/Diagrams/UML-Sequence-Diagram/UML-Sequence-Diagram.jpg"><img src="Documentation/Diagrams/UML-Sequence-Diagram/UML-Sequence-Diagram.jpg" width="240" alt="Sequence diagram"></a><br>Sequence</td>
-    <td align="center"><a href="Documentation/Diagrams/UML-Deployment-Diagram/UML-Deployment-Diagram.jpg"><img src="Documentation/Diagrams/UML-Deployment-Diagram/UML-Deployment-Diagram.jpg" width="240" alt="Deployment diagram"></a><br>Deployment</td>
-  </tr>
-  <tr>
-    <td align="center"><a href="Documentation/Diagrams/ER-Diagram/ER-Diagram.jpg"><img src="Documentation/Diagrams/ER-Diagram/ER-Diagram.jpg" width="240" alt="ER diagram"></a><br>ER</td>
-    <td align="center"><a href="Documentation/Diagrams/UML-Activity-Diagram/Activity-Diagram-Registration.jpg"><img src="Documentation/Diagrams/UML-Activity-Diagram/Activity-Diagram-Registration.jpg" width="240" alt="Activity – Registration diagram"></a><br>Activity – Registration</td>
-    <td align="center"><a href="Documentation/Diagrams/UML-Activity-Diagram/Activity%20Diagram%20-%20Search%20Media.jpg"><img src="Documentation/Diagrams/UML-Activity-Diagram/Activity%20Diagram%20-%20Search%20Media.jpg" width="240" alt="Activity – Search Media diagram"></a><br>Activity – Search Media</td>
-  </tr>
-  <tr>
-    <td align="center"><a href="Documentation/Diagrams/UML-Activity-Diagram/Activity%20Diagram%20-%20Add%20Media.jpg"><img src="Documentation/Diagrams/UML-Activity-Diagram/Activity%20Diagram%20-%20Add%20Media.jpg" width="240" alt="Activity – Add Media diagram"></a><br>Activity – Add Media</td>
-    <td></td>
-    <td></td>
-  </tr>
-</table>
-
-Click a diagram to open it in full size.
+The system has changed in some places since then, so the code is the source of truth where they differ.
 
 ## What I Learned
 
 ### Technical
+
+![Technical lessons: Spring Security, JPA and Hibernate, designing for change, external APIs, schema migrations, React and TypeScript, testing](docs/images/learned-technical.svg)
+
+<details>
+<summary>Read the details</summary>
 
 - **Spring Security beyond the defaults:** server-side sessions, how a session cookie turns back into an `Authentication` on every request, cookie-based CSRF protection for a single-page app, CORS with credentials, and role-based authorization with a second layer (`@PreAuthorize`) as defense in depth.
 - **JPA/Hibernate pitfalls:** lazy loading and `LazyInitializationException`, why service methods need `@Transactional`, single-table inheritance (`Admin extends User`), and why entities should never be returned directly (DTOs instead of leaking `passwordHash`).
@@ -248,7 +267,14 @@ Click a diagram to open it in full size.
 - **React and TypeScript from zero:** components, state, hooks, context, routing, and connecting a frontend to a real backend.
 - **Testing:** unit tests with Mockito (including surprises like mocks not running an interface's `default` methods), security tests with MockMvc, and a CI pipeline that runs them on every push.
 
+</details>
+
 ### Beyond the code
+
+![Lessons beyond the code: iteration, writing decisions down, the price of decisions, running software, managing scope, using AI](docs/images/learned-beyond-code.svg)
+
+<details>
+<summary>Read the details</summary>
 
 - **A project is iterative, no matter how much you plan.** I planned a lot up front (use cases, diagrams, ADRs) and it was worth it, but the result still looks different from the plan. Requirements changed, a first frontend was thrown away, and decisions like the signup rule were revised once I actually used the app.
 - **Writing decisions down pays off.** ADRs force you to name the alternatives and the trade-offs. When a decision is revisited later, you know why it was made in the first place.
@@ -257,13 +283,7 @@ Click a diagram to open it in full size.
 - **Scope is something you have to manage actively.** There is always one more feature or edge case; knowing what is good enough for now is part of the work.
 - **AI is a tool, not a replacement for understanding.** I used Claude to explain concepts and to write parts of the code. It made me faster, but only where I understood what it produced. The parts I wrote myself are the parts I learned the most from.
 
-## Roadmap
-
-- [x] Backend core: providers, list management, auth with server-side sessions
-- [x] Frontend
-- [ ] Rebuild auth on JWT (refresh tokens, revocation) – [ADR-005](Documentation/ADRs/ADR-005.md)
-- [x] Docker images for backend and frontend, nginx as reverse proxy, one `docker compose up` for everything
-- [ ] HTTPS for running it on a private server
+</details>
 
 ## Use of AI
 
