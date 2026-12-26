@@ -1,4 +1,4 @@
-# MediaSystem
+<h1><img src="frontend/public/favicon.svg" alt="" width="40" align="top"> MediaSystem</h1>
 
 [![Backend CI](https://github.com/enessosa/MediaSystem/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/enessosa/MediaSystem/actions/workflows/backend-ci.yml)
 [![Frontend CI](https://github.com/enessosa/MediaSystem/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/enessosa/MediaSystem/actions/workflows/frontend-ci.yml)

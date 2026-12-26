@@ -5,10 +5,18 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-8);
   font-size: var(--text-title-size-medium);
   font-weight: var(--base-text-weight-semibold);
   color: var(--fgColor-default);
   text-decoration: none;
+}
+
+.brandIcon {
+  width: 28px;
+  height: 28px;
 }
 
 .footer {
@@ -51,6 +59,11 @@
   .brand {
     flex-shrink: 0;
     font-size: var(--text-title-size-small);
+  }
+
+  .brandIcon {
+    width: 22px;
+    height: 22px;
   }
 
   .headerTools {

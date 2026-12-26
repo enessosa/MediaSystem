@@ -240,7 +240,7 @@ const en = {
   },
 
   login: {
-    heading: 'Sign in to MediaSystem',
+    heading: 'Sign in to',
     failed: 'Sign-in failed',
     wrongCredentials: 'Username or password is incorrect.',
     unavailable: 'Sign-in is currently not possible. Please try again later.',
@@ -564,7 +564,7 @@ const de: Translations = {
   },
 
   login: {
-    heading: 'Bei MediaSystem anmelden',
+    heading: 'Anmelden bei',
     failed: 'Anmeldung fehlgeschlagen',
     wrongCredentials: 'Benutzername oder Passwort ist falsch.',
     unavailable: 'Anmeldung gerade nicht möglich. Bitte später erneut versuchen.',

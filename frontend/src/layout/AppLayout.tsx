@@ -29,6 +29,7 @@ function AppLayout() {
       <header className={styles.header}>
         <Stack direction="horizontal" align="center" justify="space-between" className={styles.headerBar}>
           <Link to="/" className={styles.brand}>
+            <img src="/favicon.svg" alt="" className={styles.brandIcon} />
             MediaSystem
           </Link>
           <Stack direction="horizontal" align="center" gap="condensed" className={styles.headerTools}>

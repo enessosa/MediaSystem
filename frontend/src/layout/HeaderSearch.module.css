@@ -9,4 +9,16 @@
     width: 100%;
     min-width: 0;
   }
+
+  /* Wird es eng, kürzt "…" den Text, statt dass er aus dem Button ragt. */
+  .trigger [data-component='buttonContent'] {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .trigger [data-component='text'] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }

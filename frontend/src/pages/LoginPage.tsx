@@ -43,7 +43,11 @@ function LoginPage() {
   return (
     <div className={styles.page}>
       <Heading as="h1" className={styles.title}>
-        {t.login.heading}
+        {t.login.heading}{' '}
+        <span className={styles.brand}>
+          <img src="/favicon.svg" alt="" className={styles.logo} />
+          MediaSystem
+        </span>
       </Heading>
 
       <form className={styles.box} onSubmit={handleSubmit}>
