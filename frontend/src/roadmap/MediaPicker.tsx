@@ -9,10 +9,10 @@ import {
   MEDIA_TYPES,
   searchPath,
   STATUSES,
-  type MediaSearchResult,
+  type MediaItem,
   type MediaType,
   type Status,
-  type UserEntryResponse,
+  type UserEntry,
 } from '../api/media'
 import StatusLabel from '../components/StatusLabel'
 import { useApi } from '../hooks/useApi'
@@ -24,16 +24,16 @@ export const SEARCH_DRAG_TYPE = 'application/x-mediasystem-search'
 
 interface MediaPickerProps {
   /** Einträge der eigenen Liste, die auf diese Roadmap dürfen. */
-  entries: UserEntryResponse[]
+  entries: UserEntry[]
   /** Eintrags-IDs, die schon auf dem Canvas liegen. */
   placed: Set<number>
   /** Kategorie-Roadmap: Suche und Liste nur für diesen Typ. null = Übersicht. */
   mediaType: MediaType | null
   /** Titel des ausgewählten Mediums, hinter das neue Karten gehängt werden. */
   appendAfter: string | null
-  onAddEntry: (entry: UserEntryResponse) => void
+  onAddEntry: (entry: UserEntry) => void
   /** Neues Medium aus der Suche: landet als "geplant" in der Liste und auf der Roadmap. */
-  onAddResult: (item: MediaSearchResult) => Promise<void>
+  onAddResult: (item: MediaItem) => Promise<void>
   onFocus: (entryId: number) => void
   onClose: () => void
 }
@@ -88,12 +88,13 @@ function SearchPanel({ entries, placed, mediaType, onAddEntry, onAddResult, onFo
   const { data: availableTypes } = useApi<MediaType[]>(mediaType ? null : AVAILABLE_TYPES_PATH)
 
   const types = mediaType ? [mediaType] : typeFilter ? [typeFilter] : []
-  const { data: results, error, isLoading } = useApi<MediaSearchResult[]>(query ? searchPath(query, types) : null)
+  const { data: results, error, isLoading } = useApi<MediaItem[]>(query ? searchPath(query, types) : null)
 
   // Suchergebnisse, die schon in der Liste sind, über den natürlichen Schlüssel zuordnen.
-  const listed = new Map<string, UserEntryResponse>()
+  const listed = new Map<string, UserEntry>()
   for (const entry of entries) {
-    if (entry.externalId !== null) listed.set(mediaKey(entry.sourceType, entry.externalId, entry.mediaType), entry)
+    const { sourceType, externalId, mediaType: type } = entry.mediaItem
+    if (externalId !== null) listed.set(mediaKey(sourceType, externalId, type), entry)
   }
 
   function submit(event: FormEvent) {
@@ -101,7 +102,7 @@ function SearchPanel({ entries, placed, mediaType, onAddEntry, onAddResult, onFo
     setQuery(input.trim())
   }
 
-  async function add(item: MediaSearchResult, key: string) {
+  async function add(item: MediaItem, key: string) {
     setFailed(null)
     setPending((p) => new Set(p).add(key))
     try {
@@ -220,8 +221,13 @@ function ListPanel({ entries, placed, mediaType, onAddEntry, onFocus }: MediaPic
   const visible = entries
     .filter((e) => status === '' || e.status === status)
     .filter((e) => !hidePlaced || !placed.has(e.id))
-    .filter((e) => needle === '' || e.title.toLowerCase().includes(needle) || e.creator?.toLowerCase().includes(needle))
-    .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.title.localeCompare(b.title))
+    .filter(
+      ({ mediaItem }) =>
+        needle === '' ||
+        mediaItem.title.toLowerCase().includes(needle) ||
+        mediaItem.creator?.toLowerCase().includes(needle),
+    )
+    .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.mediaItem.title.localeCompare(b.mediaItem.title))
 
   return (
     <>
@@ -278,11 +284,11 @@ function ListPanel({ entries, placed, mediaType, onAddEntry, onFocus }: MediaPic
                 }}
                 title={isPlaced ? t.roadmap.alreadyPlaced : t.roadmap.dragHint}
               >
-                <Cover url={entry.coverUrl} />
+                <Cover url={entry.mediaItem.coverUrl} />
                 <span className={styles.pickerText}>
-                  <span className={styles.pickerItemTitle}>{entry.title}</span>
+                  <span className={styles.pickerItemTitle}>{entry.mediaItem.title}</span>
                   <span className={styles.pickerItemMeta}>
-                    {!mediaType && <span>{t.mediaTypes[entry.mediaType]}</span>}
+                    {!mediaType && <span>{t.mediaTypes[entry.mediaItem.mediaType]}</span>}
                     <StatusLabel status={entry.status} />
                   </span>
                 </span>
@@ -291,14 +297,14 @@ function ListPanel({ entries, placed, mediaType, onAddEntry, onFocus }: MediaPic
                     icon={CheckIcon}
                     size="small"
                     variant="invisible"
-                    aria-label={t.roadmap.showOnCanvas(entry.title)}
+                    aria-label={t.roadmap.showOnCanvas(entry.mediaItem.title)}
                     onClick={() => onFocus(entry.id)}
                   />
                 ) : (
                   <IconButton
                     icon={PlusIcon}
                     size="small"
-                    aria-label={t.roadmap.addToRoadmap(entry.title)}
+                    aria-label={t.roadmap.addToRoadmap(entry.mediaItem.title)}
                     onClick={() => onAddEntry(entry)}
                   />
                 )}

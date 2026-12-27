@@ -1,7 +1,7 @@
 import { KebabHorizontalIcon, PencilIcon, StarFillIcon, TrashIcon } from '@primer/octicons-react'
 import { ActionList, ActionMenu, IconButton, Link, Stack } from '@primer/react'
 import { Link as RouterLink } from 'react-router'
-import type { UserEntryResponse } from '../api/media'
+import type { UserEntry } from '../api/media'
 import { useI18n } from '../i18n/useI18n'
 import styles from './ItemList.module.css'
 import MediaCover from './MediaCover'
@@ -9,10 +9,10 @@ import { mediaMeta } from './mediaMeta'
 import StatusLabel from './StatusLabel'
 
 interface EntryRowProps {
-  entry: UserEntryResponse
+  entry: UserEntry
   compact?: boolean
-  onEdit?: (entry: UserEntryResponse) => void
-  onDelete?: (entry: UserEntryResponse) => void
+  onEdit?: (entry: UserEntry) => void
+  onDelete?: (entry: UserEntry) => void
 }
 
 function EntryRow({ entry, compact = false, onEdit, onDelete }: EntryRowProps) {
@@ -20,11 +20,11 @@ function EntryRow({ entry, compact = false, onEdit, onDelete }: EntryRowProps) {
 
   return (
     <li className={styles.row}>
-      <MediaCover url={entry.coverUrl} title={entry.title} width={compact ? 40 : 64} />
+      <MediaCover url={entry.mediaItem.coverUrl} title={entry.mediaItem.title} width={compact ? 40 : 64} />
       <div className={styles.body}>
         <Stack direction="horizontal" align="center" gap="condensed" wrap="wrap">
           <Link as={RouterLink} to={`/entries/${entry.id}`} className={styles.title}>
-            {entry.title}
+            {entry.mediaItem.title}
           </Link>
           <StatusLabel status={entry.status} />
           {entry.rating !== null && (
@@ -33,14 +33,14 @@ function EntryRow({ entry, compact = false, onEdit, onDelete }: EntryRowProps) {
             </span>
           )}
         </Stack>
-        <div className={styles.meta}>{mediaMeta(entry, t)}</div>
+        <div className={styles.meta}>{mediaMeta(entry.mediaItem, t)}</div>
         {!compact && entry.note && <p className={styles.description}>{entry.note}</p>}
       </div>
       {(onEdit || onDelete) && (
         <div className={styles.actions}>
           <ActionMenu>
             <ActionMenu.Anchor>
-              <IconButton icon={KebabHorizontalIcon} variant="invisible" aria-label={t.media.actionsFor(entry.title)} />
+              <IconButton icon={KebabHorizontalIcon} variant="invisible" aria-label={t.media.actionsFor(entry.mediaItem.title)} />
             </ActionMenu.Anchor>
             <ActionMenu.Overlay align="end">
               <ActionList>

@@ -2,7 +2,6 @@ package de.mediasystem.backend.provider;
 
 import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
-import de.mediasystem.backend.model.Source;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.provider.rawg.RawgGameDetail;
 import de.mediasystem.backend.provider.rawg.RawgProvider;
@@ -35,10 +34,8 @@ class RawgProviderTest {
         assertThat(item.getMediaType()).isEqualTo(MediaType.GAME);
         assertThat(item.getCoverUrl()).isEqualTo("https://example.org/gtav.jpg");
 
-        assertThat(item.getSources()).hasSize(1);
-        Source source = item.getSources().iterator().next();
-        assertThat(source.getSourceType()).isEqualTo(SourceType.RAWG);
-        assertThat(source.getExternalId()).isEqualTo("3498");
+        assertThat(item.getSourceType()).isEqualTo(SourceType.RAWG);
+        assertThat(item.getExternalId()).isEqualTo("3498");
     }
 
     @Test
@@ -84,10 +81,8 @@ class RawgProviderTest {
         assertThat(item.getMediaType()).isEqualTo(MediaType.GAME);
         assertThat(item.getCoverUrl()).isEqualTo("https://example.org/gtav.jpg");
 
-        assertThat(item.getSources()).hasSize(1);
-        Source source = item.getSources().iterator().next();
-        assertThat(source.getSourceType()).isEqualTo(SourceType.RAWG);
-        assertThat(source.getExternalId()).isEqualTo("3498");
+        assertThat(item.getSourceType()).isEqualTo(SourceType.RAWG);
+        assertThat(item.getExternalId()).isEqualTo("3498");
     }
 
     @Test

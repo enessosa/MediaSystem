@@ -15,8 +15,8 @@ function MediaNode({ id, data, selected }: NodeProps<MediaFlowNode>) {
   const [coverFailed, setCoverFailed] = useState(false)
   const entry = entries.get(data.entryId)
   const step = steps.get(id)
-  const title = entry?.title ?? data.title
-  const coverUrl = entry?.coverUrl ?? data.coverUrl
+  const title = entry?.mediaItem.title ?? data.title
+  const coverUrl = entry?.mediaItem.coverUrl ?? data.coverUrl
   const completed = entry?.status === 'COMPLETED'
 
   const classes = [styles.mediaCard]
@@ -79,7 +79,7 @@ function MediaNode({ id, data, selected }: NodeProps<MediaFlowNode>) {
         <div className={styles.mediaBody}>
           <span className={styles.mediaTitle}>{title}</span>
           <span className={styles.mediaMeta}>
-            {[t.mediaTypes[entry?.mediaType ?? data.mediaType], entry?.releaseYear].filter(Boolean).join(' · ')}
+            {[t.mediaTypes[entry?.mediaItem.mediaType ?? data.mediaType], entry?.mediaItem.releaseYear].filter(Boolean).join(' · ')}
           </span>
           <span className={styles.mediaStatus}>
             {entry ? (

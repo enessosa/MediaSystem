@@ -10,7 +10,7 @@ import {
   STATUSES,
   type MediaType,
   type Status,
-  type UserEntryResponse,
+  type UserEntry,
 } from '../api/media'
 import EntryEditDialog from '../components/EntryEditDialog'
 import EntryRow from '../components/EntryRow'
@@ -36,7 +36,7 @@ function sortLabel(order: SortOrder, t: Translations): string {
 }
 
 function compareEntries(order: SortOrder) {
-  return (a: UserEntryResponse, b: UserEntryResponse): number => {
+  return (a: UserEntry, b: UserEntry): number => {
     if (order !== 'newest') {
       if (a.rating === null && b.rating !== null) return 1
       if (b.rating === null && a.rating !== null) return -1
@@ -49,9 +49,9 @@ function compareEntries(order: SortOrder) {
 }
 
 function MyListPage() {
-  const { data: entries, error, isLoading, reload } = useApi<UserEntryResponse[]>(ENTRIES_PATH)
+  const { data: entries, error, isLoading, reload } = useApi<UserEntry[]>(ENTRIES_PATH)
   const [searchParams, setSearchParams] = useSearchParams()
-  const [editing, setEditing] = useState<UserEntryResponse | null>(null)
+  const [editing, setEditing] = useState<UserEntry | null>(null)
   const [isManualOpen, setIsManualOpen] = useState(false)
   const [actionError, setActionError] = useState<unknown>(null)
   const confirm = useConfirm()
@@ -69,10 +69,10 @@ function MyListPage() {
     setSearchParams(next)
   }
 
-  async function handleDelete(entry: UserEntryResponse) {
+  async function handleDelete(entry: UserEntry) {
     const confirmed = await confirm({
       title: t.media.removeTitle,
-      content: t.media.removeContent(entry.title),
+      content: t.media.removeContent(entry.mediaItem.title),
       confirmButtonContent: t.common.remove,
       confirmButtonType: 'danger',
       cancelButtonContent: t.common.cancel,
@@ -87,7 +87,7 @@ function MyListPage() {
     }
   }
 
-  const byType = (entries ?? []).filter((e) => typeFilter === null || e.mediaType === typeFilter)
+  const byType = (entries ?? []).filter((e) => typeFilter === null || e.mediaItem.mediaType === typeFilter)
   const visible = byType
     .filter((e) => statusFilter === null || e.status === statusFilter)
     .sort(compareEntries(sortOrder))

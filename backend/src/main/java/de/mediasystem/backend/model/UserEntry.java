@@ -1,71 +1,38 @@
 package de.mediasystem.backend.model;
 
-import de.mediasystem.backend.model.roles.User;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
 
-@Entity
-@Table(name = "user_entry",
-        uniqueConstraints = @UniqueConstraint(name = "uq_user_entry", columnNames = {"user_id", "media_item_id"}))
+/**
+ * Ein Eintrag in der Liste eines Nutzers, so wie die API ihn empfängt und ausgibt. Den Besitzer enthält er
+ * bewusst nicht. Beim Ändern zählen nur status, rating und note, alles andere vergibt der Server.
+ * Gespeichert wird er als {@link UserEntryEntity}.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
 public class UserEntry {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "media_item_id", nullable = false)
-    private MediaItem mediaItem;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @NotNull
     private Status status;
 
-    /** Optionales Rating 1..10 (DB-CHECK); {@code null} = nicht bewertet. */
-    @Column
+    /** Optionales Rating 1..10; {@code null} = nicht bewertet. */
+    @Min(1)
+    @Max(10)
     private Integer rating;
 
-    @Column(columnDefinition = "text")
     private String note;
 
-    @Column(name = "added_at", nullable = false, updatable = false)
     private Instant addedAt;
 
-    @PrePersist
-    void onCreate() {
-        if (addedAt == null) {
-            addedAt = Instant.now();
-        }
-    }
-
-    public void updateStatus(Status status) {
-        this.status = status;
-    }
-
-    public void updateRating(Integer rating) {
-        this.rating = rating;
-    }
+    /** Ohne {@code @Valid}, weil das Medium eines Eintrags beim Ändern ignoriert wird. */
+    private MediaItem mediaItem;
 }

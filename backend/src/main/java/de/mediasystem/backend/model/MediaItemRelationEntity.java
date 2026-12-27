@@ -18,21 +18,21 @@ import java.io.Serializable;
 
 @Entity
 @Table(name = "media_item_relation")
-@IdClass(MediaItemRelation.Key.class)
+@IdClass(MediaItemRelationEntity.Key.class)
 @Getter
 @Setter
 @NoArgsConstructor
-public class MediaItemRelation {
+public class MediaItemRelationEntity {
 
     @Id
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "source_media_id")
-    private MediaItem sourceItem;
+    private MediaItemEntity sourceItem;
 
     @Id
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "target_media_id")
-    private MediaItem targetItem;
+    private MediaItemEntity targetItem;
 
     @Id
     @Column(name = "relation_type", length = 30)

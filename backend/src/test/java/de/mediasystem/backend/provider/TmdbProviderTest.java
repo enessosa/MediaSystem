@@ -2,7 +2,6 @@ package de.mediasystem.backend.provider;
 
 import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
-import de.mediasystem.backend.model.Source;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.provider.tmdb.TmdbProvider;
 import de.mediasystem.backend.provider.tmdb.TmdbSearchResponse;
@@ -48,10 +47,8 @@ class TmdbProviderTest {
         assertThat(item.getMediaType()).isEqualTo(MediaType.MOVIE);
         assertThat(item.getCoverUrl()).isEqualTo("https://image.tmdb.org/t/p/w500/abc123.jpg");
 
-        assertThat(item.getSources()).hasSize(1);
-        Source source = item.getSources().iterator().next();
-        assertThat(source.getSourceType()).isEqualTo(SourceType.TMDB);
-        assertThat(source.getExternalId()).isEqualTo("603");
+        assertThat(item.getSourceType()).isEqualTo(SourceType.TMDB);
+        assertThat(item.getExternalId()).isEqualTo("603");
     }
 
     @Test
@@ -121,10 +118,8 @@ class TmdbProviderTest {
         assertThat(item.getMediaType()).isEqualTo(MediaType.MOVIE);
         assertThat(item.getCoverUrl()).isEqualTo("https://image.tmdb.org/t/p/w500/abc123.jpg");
 
-        assertThat(item.getSources()).hasSize(1);
-        Source source = item.getSources().iterator().next();
-        assertThat(source.getSourceType()).isEqualTo(SourceType.TMDB);
-        assertThat(source.getExternalId()).isEqualTo("603");
+        assertThat(item.getSourceType()).isEqualTo(SourceType.TMDB);
+        assertThat(item.getExternalId()).isEqualTo("603");
     }
 
     @Test

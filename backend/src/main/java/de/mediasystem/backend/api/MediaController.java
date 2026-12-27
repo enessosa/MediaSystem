@@ -1,11 +1,9 @@
 package de.mediasystem.backend.api;
 
-import de.mediasystem.backend.api.dto.AddToListRequest;
-import de.mediasystem.backend.api.dto.MediaSearchResult;
-import de.mediasystem.backend.api.dto.UpdateUserEntryRequest;
-import de.mediasystem.backend.api.dto.UserEntryResponse;
+import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
 import de.mediasystem.backend.model.SourceType;
+import de.mediasystem.backend.model.UserEntry;
 import de.mediasystem.backend.service.MediaService;
 import de.mediasystem.backend.service.UserService;
 import jakarta.validation.Valid;
@@ -35,7 +33,7 @@ public class MediaController {
      * @return Liste der Suchergebnisse
      */
     @GetMapping("/media/search")
-    public ResponseEntity<@NonNull List<MediaSearchResult>> searchResult(
+    public ResponseEntity<@NonNull List<MediaItem>> searchResult(
             @RequestParam String q,
             @RequestParam(required = false) List<MediaType> mediaTypes) {
         return ResponseEntity.ok(mediaService.searchMedia(q, mediaTypes));
@@ -44,18 +42,18 @@ public class MediaController {
 
     /**
      * Post method for the entry response.
-     * @param request das hinzuzufügende Medium
+     * @param item das hinzuzufügende Medium
      * @param authentication user infos without leaking hash
      * @return the response Entity
      */
     @PostMapping("/media/entries")
-    public ResponseEntity<@NonNull UserEntryResponse> addToUserList(@RequestBody @Valid AddToListRequest request,
-                                                                    Authentication authentication) {
+    public ResponseEntity<@NonNull UserEntry> addToUserList(@RequestBody @Valid MediaItem item,
+                                                             Authentication authentication) {
         String username = authentication.getName();
         Long userId = userService.getUserIdByUsername(username);
-        UserEntryResponse userEntryResponse = mediaService.addToUserList(request, userId);
+        UserEntry entry = mediaService.addToUserList(item, userId);
 
-        return ResponseEntity.status(201).body(userEntryResponse);
+        return ResponseEntity.status(201).body(entry);
     }
 
     /**
@@ -64,32 +62,32 @@ public class MediaController {
      * @return liste der responses.
      */
     @GetMapping("/media/entries")
-    public ResponseEntity<@NonNull List<UserEntryResponse>> getUserEntries(Authentication authentication) {
+    public ResponseEntity<@NonNull List<UserEntry>> getUserEntries(Authentication authentication) {
 
         String username = authentication.getName();
         Long userId = userService.getUserIdByUsername(username);
-        List<UserEntryResponse> responses = mediaService.getUserEntries(userId);
+        List<UserEntry> entries = mediaService.getUserEntries(userId);
 
-        return ResponseEntity.status(200).body(responses);
+        return ResponseEntity.status(200).body(entries);
     }
 
     /**
      * diese methode ist dafür da, user entries zu updaten.
      * @param id UserEntry id
-     * @param request input der neuen daten
+     * @param changes die neuen Werte; nur status, rating und note werden übernommen
      * @param authentication auth
      * @return response
      */
     @PutMapping("/media/entries/{id}")
-    public ResponseEntity<@NonNull UserEntryResponse>
+    public ResponseEntity<@NonNull UserEntry>
             updateUserEntry(@PathVariable Long id,
-                            @RequestBody @Valid UpdateUserEntryRequest request,
+                            @RequestBody @Valid UserEntry changes,
                             Authentication authentication) {
         String username = authentication.getName();
         Long userId = userService.getUserIdByUsername(username);
-        UserEntryResponse response = mediaService.updateUserEntry(id, userId, request);
+        UserEntry entry = mediaService.updateUserEntry(id, userId, changes);
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(entry);
     }
 
     /**
@@ -126,10 +124,10 @@ public class MediaController {
      * @return das Medium
      */
     @GetMapping("/media/items")
-    public ResponseEntity<@NonNull MediaSearchResult> getMediaDetail(@RequestParam SourceType sourceType,
-                                                                  @RequestParam String externalId,
-                                                                  @RequestParam(required = false)
-                                                                  MediaType mediaType) {
+    public ResponseEntity<@NonNull MediaItem> getMediaDetail(@RequestParam SourceType sourceType,
+                                                             @RequestParam String externalId,
+                                                             @RequestParam(required = false)
+                                                             MediaType mediaType) {
         return ResponseEntity.ok(mediaService.fetchMediaDetail(sourceType, externalId, mediaType));
     }
 }

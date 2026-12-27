@@ -8,7 +8,7 @@ import {
   mediaKey,
   MEDIA_TYPES,
   searchPath,
-  type MediaSearchResult,
+  type MediaItem,
   type MediaType,
 } from '../api/media'
 import ErrorBanner from '../components/ErrorBanner'
@@ -39,7 +39,7 @@ function SearchPage() {
   const query = searchParams.get('q') ?? ''
   const types = parseTypes(searchParams.get('types'))
   const requestedPage = Number(searchParams.get('page') ?? '1')
-  const { data: results, error, isLoading, reload } = useApi<MediaSearchResult[]>(
+  const { data: results, error, isLoading, reload } = useApi<MediaItem[]>(
     query ? searchPath(query, types) : null,
   )
   const { data: availableTypes } = useApi<MediaType[]>(AVAILABLE_TYPES_PATH)

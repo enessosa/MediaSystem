@@ -2,7 +2,6 @@ package de.mediasystem.backend.provider.rawg;
 
 import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
-import de.mediasystem.backend.model.Source;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.provider.Provider;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -92,11 +91,8 @@ public class RawgProvider implements Provider {
         item.setMediaType(MediaType.GAME);
         item.setCoverUrl(coverUrl);
 
-        Source source = new Source();
-        source.setExternalId(id.toString());
-        source.setMediaItem(item);
-        source.setSourceType(SourceType.RAWG);
-        item.getSources().add(source);
+        item.setSourceType(SourceType.RAWG);
+        item.setExternalId(id.toString());
 
         return item;
     }

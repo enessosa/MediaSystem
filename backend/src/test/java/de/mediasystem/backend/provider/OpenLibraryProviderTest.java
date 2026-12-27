@@ -2,7 +2,6 @@ package de.mediasystem.backend.provider;
 
 import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
-import de.mediasystem.backend.model.Source;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.provider.openlibrary.OpenLibraryProvider;
 import de.mediasystem.backend.provider.openlibrary.OpenLibrarySearchResponse;
@@ -37,10 +36,8 @@ class OpenLibraryProviderTest {
         assertThat(item.getCreator()).isEqualTo("J.R.R. Tolkien");
         assertThat(item.getCoverUrl()).isEqualTo("https://covers.openlibrary.org/b/id/258027-M.jpg");
 
-        assertThat(item.getSources()).hasSize(1);
-        Source source = item.getSources().iterator().next();
-        assertThat(source.getSourceType()).isEqualTo(SourceType.OPENLIBRARY);
-        assertThat(source.getExternalId()).isEqualTo("/works/OL45804W");
+        assertThat(item.getSourceType()).isEqualTo(SourceType.OPENLIBRARY);
+        assertThat(item.getExternalId()).isEqualTo("/works/OL45804W");
     }
 
     @Test
@@ -97,10 +94,8 @@ class OpenLibraryProviderTest {
         assertThat(item.getMediaType()).isEqualTo(MediaType.BOOK);
         assertThat(item.getCoverUrl()).isEqualTo("https://covers.openlibrary.org/b/id/258027-M.jpg");
 
-        assertThat(item.getSources()).hasSize(1);
-        Source source = item.getSources().iterator().next();
-        assertThat(source.getSourceType()).isEqualTo(SourceType.OPENLIBRARY);
-        assertThat(source.getExternalId()).isEqualTo("/works/OL45804W");
+        assertThat(item.getSourceType()).isEqualTo(SourceType.OPENLIBRARY);
+        assertThat(item.getExternalId()).isEqualTo("/works/OL45804W");
     }
 
     @Test
