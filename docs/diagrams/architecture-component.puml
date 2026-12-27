@@ -18,8 +18,8 @@ package "Backend (Spring)" as BEPkg {
   [api.advisor\nGlobalExceptionHandler] as Geh
   [service\nAuth-/User-/Media-/Roadmap-/AdminService] as Svc
   package "db" as DbPkg {
-    [Stores\nMediaStore, UserStore,\nCodewordStore, RoadmapStore] as Store
-    [Repositories\nJpaRepository interfaces] as Repo
+    [store\nMediaStore, UserStore,\nCodewordStore, RoadmapStore] as Store
+    [repository\nJpaRepository interfaces] as Repo
   }
   package "provider" as ProvPkg {
     [Provider\n<<interface>>] as Provider
@@ -46,9 +46,9 @@ Impl -down---> Ext : HTTPS
 Repo -down-> DB : JDBC
 
 legend bottom left
-  Resources (MediaItem, UserEntry, User, Codeword) are the JSON of the API and know nothing about the database.
+  Resources (package model: MediaItem, UserEntry, User, Codeword) are the JSON of the API and know nothing about the database.
   Providers return MediaItem resources, too.
-  Entities (*Entity) are the JPA classes. Only the stores convert between the two.
+  Entities (package db.entity) are the JPA classes. Only the stores convert between the two.
   Roadmaps are passed as a JSON document (String), only RoadmapStore uses RoadmapEntity.
   Requests carry the session cookie and the X-XSRF-TOKEN header (CSRF).
   GlobalExceptionHandler maps exceptions to HTTP status codes.

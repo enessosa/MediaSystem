@@ -1,8 +1,8 @@
 package de.mediasystem.backend.api;
 
 import com.jayway.jsonpath.JsonPath;
-import de.mediasystem.backend.db.UserRepository;
-import de.mediasystem.backend.model.roles.UserEntity;
+import de.mediasystem.backend.db.entity.UserEntity;
+import de.mediasystem.backend.db.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,6 +1,6 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.db.UserStore;
+import de.mediasystem.backend.db.store.UserStore;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

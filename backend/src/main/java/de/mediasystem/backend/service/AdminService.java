@@ -1,6 +1,6 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.db.CodewordStore;
+import de.mediasystem.backend.db.store.CodewordStore;
 import de.mediasystem.backend.model.Codeword;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;

@@ -1,6 +1,6 @@
-package de.mediasystem.backend.db;
+package de.mediasystem.backend.db.repository;
 
-import de.mediasystem.backend.model.AppSettingEntity;
+import de.mediasystem.backend.db.entity.AppSettingEntity;
 import lombok.NonNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 

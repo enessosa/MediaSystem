@@ -68,7 +68,7 @@ package service {
   }
 }
 
-package db {
+package "db.store" {
   class RoadmapStore
   class MediaStore
   class UserStore

@@ -2,12 +2,12 @@
 title Persistence – Media and List Entries
 hide empty members
 
-package "resources" {
+package "model" {
   class MediaItem <<resource>>
   class UserEntry <<resource>>
 }
 
-package db {
+package "db.store" {
   class MediaStore <<@Transactional>> {
     +findMediaItem(SourceType, String, MediaType): Optional<MediaItem>
     +createMediaItem(MediaItem): MediaItem
@@ -20,6 +20,9 @@ package db {
     -toResource(MediaItemEntity): MediaItem
     -toResource(UserEntryEntity): UserEntry
   }
+}
+
+package "db.repository" {
   interface UserRepository
   interface UserEntryRepository {
     +findByUserId(Long)
@@ -32,7 +35,7 @@ package db {
   }
 }
 
-package "entities" {
+package "db.entity" {
   class UserEntity <<entity>>
   class UserEntryEntity <<entity>> {
     id: Long

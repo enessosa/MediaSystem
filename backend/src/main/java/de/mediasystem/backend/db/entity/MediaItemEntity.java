@@ -1,5 +1,6 @@
-package de.mediasystem.backend.model;
+package de.mediasystem.backend.db.entity;
 
+import de.mediasystem.backend.model.MediaType;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,11 +1,11 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.db.UserRepository;
+import de.mediasystem.backend.db.entity.UserEntity;
+import de.mediasystem.backend.db.repository.UserRepository;
 import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.model.UserEntry;
-import de.mediasystem.backend.model.roles.UserEntity;
 import de.mediasystem.backend.service.exception.AlreadyInListException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

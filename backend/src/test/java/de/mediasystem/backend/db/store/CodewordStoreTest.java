@@ -1,6 +1,7 @@
-package de.mediasystem.backend.db;
+package de.mediasystem.backend.db.store;
 
-import de.mediasystem.backend.model.AppSettingEntity;
+import de.mediasystem.backend.db.entity.AppSettingEntity;
+import de.mediasystem.backend.db.repository.AppSettingRepository;
 import de.mediasystem.backend.model.Codeword;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

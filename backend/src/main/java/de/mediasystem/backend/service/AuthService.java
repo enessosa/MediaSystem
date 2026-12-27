@@ -2,8 +2,8 @@ package de.mediasystem.backend.service;
 
 import de.mediasystem.backend.api.action.Login;
 import de.mediasystem.backend.api.action.Registration;
-import de.mediasystem.backend.db.CodewordStore;
-import de.mediasystem.backend.db.UserStore;
+import de.mediasystem.backend.db.store.CodewordStore;
+import de.mediasystem.backend.db.store.UserStore;
 import de.mediasystem.backend.model.Codeword;
 import de.mediasystem.backend.model.User;
 import de.mediasystem.backend.service.exception.InvalidCodewordException;

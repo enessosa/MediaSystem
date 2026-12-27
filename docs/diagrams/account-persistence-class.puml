@@ -2,12 +2,12 @@
 title Persistence – Accounts, Codeword and Roadmaps
 hide empty members
 
-package "resources" {
+package "model" {
   class Codeword <<resource>>
   class User <<resource>>
 }
 
-package db {
+package "db.store" {
   class CodewordStore <<@Transactional>> {
     +find(): Optional<Codeword>
     +save(Codeword)
@@ -29,6 +29,9 @@ package db {
     +findContent(String, RoadmapScope): Optional<String>
     +saveContent(String, RoadmapScope, String)
   }
+}
+
+package "db.repository" {
   interface AppSettingRepository
   interface UserRepository {
     +findByUsername(String)
@@ -40,7 +43,7 @@ package db {
   }
 }
 
-package "entities" {
+package "db.entity" {
   class AppSettingEntity <<entity>> {
     key: String
     value: String

@@ -1,6 +1,6 @@
-package de.mediasystem.backend.model;
+package de.mediasystem.backend.db.entity;
 
-import de.mediasystem.backend.model.roles.UserEntity;
+import de.mediasystem.backend.model.Status;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
