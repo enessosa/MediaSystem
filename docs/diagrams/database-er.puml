@@ -1,5 +1,5 @@
 @startuml database-er
-title Database Schema (Flyway V1–V4)
+title Database Schema (Flyway V1–V6)
 hide circle
 skinparam linetype ortho
 
@@ -36,8 +36,9 @@ entity media_source {
   * media_item_id : BIGINT <<FK>>
   * source_type : VARCHAR(20)  (ANILIST | TMDB | OPENLIBRARY | RAWG | MANUAL)
   external_id : VARCHAR(100)
+  * media_type : VARCHAR(20)
   ..
-  UNIQUE (source_type, external_id)
+  UNIQUE (source_type, external_id, media_type)
   CHECK source_type = MANUAL OR external_id NOT NULL
 }
 
@@ -62,7 +63,19 @@ entity media_item_relation {
   CHECK source <> target
 }
 
+entity roadmap {
+  * id : BIGINT <<PK>>
+  --
+  * user_id : BIGINT <<FK>>
+  * scope : VARCHAR(20)  (ALL | media type)
+  * content : TEXT  (JSON)
+  * updated_at : TIMESTAMPTZ
+  ..
+  UNIQUE (user_id, scope)
+}
+
 app_user ||--o{ user_entry
+app_user ||--o{ roadmap
 media_item ||--o{ user_entry
 media_item ||--|{ media_source
 media_item ||--o{ media_item_relation
@@ -78,6 +91,6 @@ end note
 legend bottom left
   All foreign keys use ON DELETE CASCADE.
   media_item_relation links two media_items (source_media_id, target_media_id).
-  app_user.role is the JPA discriminator (single-table inheritance: User / Admin).
+  app_user.role is the JPA discriminator (single-table inheritance: UserEntity / AdminEntity).
 endlegend
 @enduml

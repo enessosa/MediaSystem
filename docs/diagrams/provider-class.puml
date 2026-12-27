@@ -6,6 +6,7 @@ skinparam linetype ortho
 interface Provider {
   +searchMedia(String): List<MediaItem>
   +fetchById(String): MediaItem
+  +fetchById(String, MediaType): MediaItem <<default>>
   +supportedMediaTypes(): Set<MediaType>
   +supportedSourceType(): SourceType
   +isAvailable(): boolean <<default true>>
@@ -27,6 +28,7 @@ class TmdbProvider {
   -restClient: RestClient
   -apiKey: String
   +isAvailable(): boolean
+  +fetchById(String, MediaType): MediaItem
   +mapToMediaItems(TmdbSearchResponse): List<MediaItem>
   +buildMediaItem(...): MediaItem
 }
@@ -64,8 +66,9 @@ note bottom of AniListProvider
 end note
 note bottom of TmdbProvider
   TMDB → SERIES, MOVIE
-  Bearer header; fetchById:
-  /movie/{id}, on 404 /tv/{id}
+  Bearer header; fetchById uses
+  /movie/{id} or /tv/{id} by type,
+  without a type: movie, then series
 end note
 note bottom of RawgProvider
   RAWG → GAME
@@ -76,6 +79,8 @@ note bottom of OpenLibraryProvider
   open, no auth
 end note
 legend bottom left
+  MediaItem is the resource (no JPA). Providers never see an entity.
+  fetchById(String, MediaType) defaults to fetchById(String), only TmdbProvider overrides it.
   ProviderConfig: one RestClient bean per provider, injected via @Qualifier.
   MediaService: Spring injects all Provider implementations as List<Provider>.
 endlegend
