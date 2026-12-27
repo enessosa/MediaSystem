@@ -12,7 +12,7 @@ This is primarily a **learning project**. The goal isn't just to ship a feature-
 - running it in CI
 - running and operating it myself (Docker, nginx as reverse proxy)
 
-It is meant to be run locally or privately for yourself and a few friends – there is no public instance.
+It is meant to be run locally or privately for yourself and a few friends – there is no public instance. My own instance is currently used by 4 people.
 
 | Search | My list |
 |---|---|
