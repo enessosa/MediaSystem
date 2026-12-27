@@ -1,7 +1,7 @@
 import { Banner, Button, FormControl, Heading, Label, Stack, TextInput, useConfirm } from '@primer/react'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { CODEWORD_PATH, deleteCodeword, updateCodeword, type CodewordResponse } from '../api/admin'
+import { CODEWORD_PATH, deleteCodeword, updateCodeword, type Codeword } from '../api/admin'
 import { ApiError, describeError } from '../api/client'
 import { changePassword } from '../api/users'
 import { useAuth } from '../auth/useAuth'
@@ -14,7 +14,7 @@ import { useI18n } from '../i18n/useI18n'
 import styles from './AccountPage.module.css'
 
 function CodewordSettings() {
-  const { data, error: loadError, isLoading, reload } = useApi<CodewordResponse>(CODEWORD_PATH)
+  const { data, error: loadError, isLoading, reload } = useApi<Codeword>(CODEWORD_PATH)
   const [codeword, setCodeword] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [result, setResult] = useState<{ ok: true; message: string } | { ok: false; error: unknown } | null>(null)

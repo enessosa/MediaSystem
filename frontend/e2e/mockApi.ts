@@ -42,9 +42,11 @@ const roadmap = {
   ],
 }
 
+// Absichtlich langer Name ohne Leerzeichen: der darf auf dem Handy nicht über den Rand laufen.
+const user = { id: 1, username: 'a_user_with_a_really_long_name', admin: true, createdAt: '2026-11-01T10:00:00Z' }
+
 const responses: Record<string, unknown> = {
-  // Absichtlich langer Name ohne Leerzeichen: der darf auf dem Handy nicht über den Rand laufen.
-  '/users/me': { id: 1, username: 'a_user_with_a_really_long_name', admin: true },
+  '/users/me': user,
   '/media/entries': entries,
   '/media/available-types': ['ANIME', 'MANGA', 'SERIES', 'MOVIE', 'BOOK'],
   // Die ersten fünf sind schon in der Liste, das letzte ist neu.
@@ -58,12 +60,27 @@ const responses: Record<string, unknown> = {
   '/roadmaps/ANIME': { nodes: [], edges: [] },
 }
 
-/** Beantwortet alle Backend-Aufrufe mit festen Testdaten; loggedIn=false simuliert eine fehlende Session. */
+/**
+ * Beantwortet alle Backend-Aufrufe mit festen Testdaten; loggedIn=false simuliert eine fehlende Session, bis
+ * sich der Test über das Formular einloggt.
+ */
 export async function mockApi(page: Page, { loggedIn = true } = {}) {
+  let hasSession = loggedIn
   await page.route(`${API}/**`, (route) => {
-    if (!loggedIn) return route.fulfill({ status: 401, body: '' })
     const request = route.request()
-    if (request.method() === 'POST' && new URL(request.url()).pathname === '/media/entries') {
+    const call = `${request.method()} ${new URL(request.url()).pathname}`
+    if (call === 'POST /auth/register') return route.fulfill({ status: 201, json: user })
+    if (call === 'POST /auth/login') {
+      hasSession = true
+      return route.fulfill({ json: { name: user.username, authorities: [{ authority: 'ROLE_USER' }] } })
+    }
+    if (!hasSession) return route.fulfill({ status: 401, body: '' })
+    if (call === 'PUT /users/me/password' || call === 'PUT /admin/codeword') return route.fulfill({ status: 204 })
+    if (call === 'DELETE /users/me' || call === 'POST /logout') {
+      hasSession = false
+      return route.fulfill({ status: 204 })
+    }
+    if (call === 'POST /media/entries') {
       // Neuer Eintrag landet wie im Backend als "geplant" in der Liste.
       const body = request.postDataJSON() as object
       return route.fulfill({
@@ -77,7 +94,7 @@ export async function mockApi(page: Page, { loggedIn = true } = {}) {
         },
       })
     }
-    const body = responses[new URL(route.request().url()).pathname]
+    const body = responses[new URL(request.url()).pathname]
     return body === undefined ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ json: body })
   })
 }

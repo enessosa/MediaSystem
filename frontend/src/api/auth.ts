@@ -1,38 +1,34 @@
 import { apiFetch } from './client'
+import type { User } from './users'
 
-export interface LoginRequest {
+export interface Login {
   identifier: string
   password: string
 }
 
-export interface LoginResponse {
+/** Antwort auf den Login. Wer eingeloggt ist, fragt das Frontend danach über getCurrentUser ab. */
+export interface AuthenticatedSession {
   name: string
   authorities: { authority: string }[]
 }
 
-export interface RegisterRequest {
+export interface Registration {
   username: string
   password: string
   codeword: string | null
 }
 
-export interface RegisterResponse {
-  id: number
-  username: string
-  createdAt: string
-}
-
-export function login(request: LoginRequest): Promise<LoginResponse> {
-  return apiFetch<LoginResponse>('/auth/login', {
+export function login(credentials: Login): Promise<AuthenticatedSession> {
+  return apiFetch<AuthenticatedSession>('/auth/login', {
     method: 'POST',
-    body: JSON.stringify(request),
+    body: JSON.stringify(credentials),
   })
 }
 
-export function register(request: RegisterRequest): Promise<RegisterResponse> {
-  return apiFetch<RegisterResponse>('/auth/register', {
+export function register(registration: Registration): Promise<User> {
+  return apiFetch<User>('/auth/register', {
     method: 'POST',
-    body: JSON.stringify(request),
+    body: JSON.stringify(registration),
   })
 }
 

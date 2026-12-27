@@ -2,7 +2,7 @@ package de.mediasystem.backend.api;
 
 import com.jayway.jsonpath.JsonPath;
 import de.mediasystem.backend.db.UserRepository;
-import de.mediasystem.backend.model.roles.User;
+import de.mediasystem.backend.model.roles.UserEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -175,7 +175,7 @@ class MediaEntryApiTest {
     }
 
     private void createUser(String username) {
-        User user = new User();
+        UserEntity user = new UserEntity();
         user.setUsername(username);
         user.setPasswordHash("hash");
         userRepository.save(user);

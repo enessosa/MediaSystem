@@ -1,7 +1,6 @@
 package de.mediasystem.backend.api;
 
-import de.mediasystem.backend.api.dto.CodewordResponse;
-import de.mediasystem.backend.api.dto.UpdateCodewordRequest;
+import de.mediasystem.backend.model.Codeword;
 import de.mediasystem.backend.service.AdminService;
 import jakarta.validation.Valid;
 import lombok.NonNull;
@@ -24,22 +23,22 @@ public class AdminController {
     /**
      * Setzt/ändert das Signup-Codewort. Nur für ROLE_ADMIN erreichbar (SecurityConfig + zusätzlich
      * {@code @PreAuthorize} direkt auf AdminService.updateCodeword).
-     * @param request enthält das neue Codewort
+     * @param codeword das neue Codewort
      * @return 204, kein Body nötig
      */
     @PutMapping("/admin/codeword")
-    public ResponseEntity<@NonNull Void> updateCodeword(@RequestBody @Valid UpdateCodewordRequest request) {
-        adminService.updateCodeword(request.codeword());
+    public ResponseEntity<@NonNull Void> updateCodeword(@RequestBody @Valid Codeword codeword) {
+        adminService.updateCodeword(codeword);
         return ResponseEntity.noContent().build();
     }
 
     /**
-     * Liefert das aktuelle Signup-Codewort (null, wenn keins gesetzt ist).
+     * Liefert das aktuelle Signup-Codewort (Wert null, wenn keins gesetzt ist).
      * @return das Codewort
      */
     @GetMapping("/admin/codeword")
-    public ResponseEntity<@NonNull CodewordResponse> getCodeword() {
-        return ResponseEntity.ok(new CodewordResponse(adminService.getCodeword()));
+    public ResponseEntity<@NonNull Codeword> getCodeword() {
+        return ResponseEntity.ok(adminService.getCodeword());
     }
 
     /**

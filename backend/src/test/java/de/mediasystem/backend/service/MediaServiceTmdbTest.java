@@ -5,7 +5,7 @@ import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.model.UserEntry;
-import de.mediasystem.backend.model.roles.User;
+import de.mediasystem.backend.model.roles.UserEntity;
 import de.mediasystem.backend.service.exception.AlreadyInListException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,7 +46,7 @@ class MediaServiceTmdbTest {
     }
 
     private Long createUser(String username) {
-        User user = new User();
+        UserEntity user = new UserEntity();
         user.setUsername(username);
         user.setPasswordHash("hash");
         return userRepository.saveAndFlush(user).getId();

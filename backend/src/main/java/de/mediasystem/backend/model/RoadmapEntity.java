@@ -1,6 +1,6 @@
 package de.mediasystem.backend.model;
 
-import de.mediasystem.backend.model.roles.User;
+import de.mediasystem.backend.model.roles.UserEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -28,7 +28,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Roadmap {
+public class RoadmapEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,7 +36,7 @@ public class Roadmap {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private UserEntity user;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

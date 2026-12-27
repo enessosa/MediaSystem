@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { login as loginRequest, logout as logoutRequest } from '../api/auth'
 import { setUnauthorizedHandler } from '../api/client'
-import { getCurrentUser, type MeResponse } from '../api/users'
+import { getCurrentUser, type User } from '../api/users'
 import { AuthContext, type AuthUser } from './authContext'
 
-function toAuthUser(me: MeResponse): AuthUser {
+function toAuthUser(me: User): AuthUser {
   return { username: me.username, isAdmin: me.admin }
 }
 

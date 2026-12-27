@@ -17,7 +17,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @NoArgsConstructor
-public class AppSetting {
+public class AppSettingEntity {
 
     @Id
     @Column(name = "setting_key", length = 100)

@@ -12,7 +12,6 @@ import java.time.Instant;
 /**
  * Ein Eintrag in der Liste eines Nutzers, so wie die API ihn empfängt und ausgibt. Den Besitzer enthält er
  * bewusst nicht. Beim Ändern zählen nur status, rating und note, alles andere vergibt der Server.
- * Gespeichert wird er als {@link UserEntryEntity}.
  */
 @Getter
 @Setter

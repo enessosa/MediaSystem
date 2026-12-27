@@ -1,18 +1,16 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.api.dto.LoginRequest;
-import de.mediasystem.backend.api.dto.RegisterRequest;
-import de.mediasystem.backend.api.dto.RegisterResponse;
-import de.mediasystem.backend.db.AppSettingRepository;
-import de.mediasystem.backend.db.UserRepository;
-import de.mediasystem.backend.model.AppSetting;
-import de.mediasystem.backend.model.roles.Admin;
-import de.mediasystem.backend.model.roles.User;
-import de.mediasystem.backend.service.exception.*;
+import de.mediasystem.backend.api.action.Login;
+import de.mediasystem.backend.api.action.Registration;
+import de.mediasystem.backend.db.CodewordStore;
+import de.mediasystem.backend.db.UserStore;
+import de.mediasystem.backend.model.Codeword;
+import de.mediasystem.backend.model.User;
+import de.mediasystem.backend.service.exception.InvalidCodewordException;
+import de.mediasystem.backend.service.exception.UsernameAlreadyExistsException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Objects;
@@ -21,18 +19,13 @@ import java.util.Optional;
 @Service
 public class AuthService {
 
-    private final UserRepository userRepository;
-    private final AppSettingRepository appSettingRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final UserStore userStore;
+    private final CodewordStore codewordStore;
     private final AuthenticationManager authenticationManager;
 
-    public AuthService(UserRepository userRepository,
-                       AppSettingRepository appSettingRepository,
-                       PasswordEncoder passwordEncoder,
-                       AuthenticationManager authenticationManager) {
-        this.userRepository = userRepository;
-        this.appSettingRepository = appSettingRepository;
-        this.passwordEncoder = passwordEncoder;
+    public AuthService(UserStore userStore, CodewordStore codewordStore, AuthenticationManager authenticationManager) {
+        this.userStore = userStore;
+        this.codewordStore = codewordStore;
         this.authenticationManager = authenticationManager;
     }
 
@@ -41,38 +34,33 @@ public class AuthService {
      * Ab dem 11. Nutzer ist das Codewort Pflicht - aber nur, wenn ein Admin eins gesetzt hat. Ohne Codewort
      * ist die Registrierung offen (bewusst, für privates Hosting; der Admin kann es jederzeit wieder setzen).
      * Der allererste Nutzer wird automatisch Admin, damit jede neue Instanz einen Betreiber hat.
-     * @param request die Registrierungsdaten
-     * @return der neu angelegte Nutzer, ohne Passwort-Hash
+     * @param registration die Registrierungsdaten
+     * @return der neu angelegte Nutzer
      */
-    public RegisterResponse register(RegisterRequest request) {
-        long userCount = userRepository.count();
+    public User register(Registration registration) {
+        long userCount = userStore.count();
         if (userCount >= 10) {
-            Optional<AppSetting> codeword = appSettingRepository.findById("signup_codeword");
-            if (codeword.isPresent() && !Objects.equals(request.codeword(), codeword.get().getValue())) {
+            Optional<Codeword> codeword = codewordStore.find();
+            if (codeword.isPresent() && !Objects.equals(registration.codeword(), codeword.get().codeword())) {
                 throw new InvalidCodewordException();
             }
         }
-        if (userRepository.existsByUsername(request.username())) {
+        if (userStore.existsByUsername(registration.username())) {
             throw new UsernameAlreadyExistsException("Username is already registered");
         }
 
-        User user = userCount == 0 ? new Admin() : new User();
-        user.setUsername(request.username());
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
-        userRepository.save(user);
-
-        return new RegisterResponse(user.getId(), user.getUsername(), user.getCreatedAt());
+        return userStore.create(registration.username(), registration.password(), userCount == 0);
     }
 
     /**
      * Authentifiziert einen Nutzer per Username und Passwort.
-     * @param request Login-Credentials
+     * @param login Login-Credentials
      * @return das Authentication-Objekt des eingeloggten Nutzers
      */
-    public Authentication login(LoginRequest request) {
+    public Authentication login(Login login) {
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(
-                request.identifier(),
-                request.password());
+                login.identifier(),
+                login.password());
         return authenticationManager.authenticate(token);
     }
 }

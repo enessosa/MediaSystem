@@ -1,17 +1,18 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.api.dto.LoginRequest;
-import de.mediasystem.backend.api.dto.RegisterRequest;
-import de.mediasystem.backend.api.dto.RegisterResponse;
-import de.mediasystem.backend.db.AppSettingRepository;
-import de.mediasystem.backend.db.UserRepository;
-import de.mediasystem.backend.model.AppSetting;
-import de.mediasystem.backend.model.roles.Admin;
-import de.mediasystem.backend.model.roles.User;
+import de.mediasystem.backend.api.action.Login;
+import de.mediasystem.backend.api.action.Registration;
+import de.mediasystem.backend.db.CodewordStore;
+import de.mediasystem.backend.db.UserStore;
+import de.mediasystem.backend.model.Codeword;
+import de.mediasystem.backend.model.User;
 import de.mediasystem.backend.service.exception.InvalidCodewordException;
 import de.mediasystem.backend.service.exception.UsernameAlreadyExistsException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -19,31 +20,30 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
 
-    private static final String CODEWORD_SETTING_KEY = "signup_codeword";
+    private static final User CREATED = new User(1L, "newuser", false, Instant.parse("2026-12-01T10:00:00Z"));
 
     @Mock
-    private UserRepository userRepository;
+    private UserStore userStore;
 
     @Mock
-    private AppSettingRepository appSettingRepository;
-
-    @Mock
-    private PasswordEncoder passwordEncoder;
+    private CodewordStore codewordStore;
 
     @Mock
     private AuthenticationManager authenticationManager;
@@ -53,131 +53,70 @@ class AuthServiceTest {
 
     @Test
     void registerBelowCapCreatesUserWithoutCodewordCheck() {
-        when(userRepository.count()).thenReturn(5L);
-        when(passwordEncoder.encode("rawPassword")).thenReturn("hashed-password");
-        ArgumentCaptor<User> savedUser = ArgumentCaptor.forClass(User.class);
-        when(userRepository.save(savedUser.capture())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userStore.count()).thenReturn(9L);
+        when(userStore.create("newuser", "rawPassword", false)).thenReturn(CREATED);
 
-        RegisterRequest request = new RegisterRequest("newuser", "rawPassword", null);
+        assertThat(authService.register(registration(null))).isEqualTo(CREATED);
 
-        RegisterResponse result = authService.register(request);
-
-        assertThat(result.username()).isEqualTo("newuser");
-        assertThat(savedUser.getValue().getPasswordHash()).isEqualTo("hashed-password");
-        verify(appSettingRepository, never()).findById(any());
+        verifyNoInteractions(codewordStore);
     }
 
     @Test
     void registerAtCapWithCorrectCodewordCreatesUser() {
-        when(userRepository.count()).thenReturn(10L);
-        AppSetting codewordSetting = new AppSetting();
-        codewordSetting.setKey(CODEWORD_SETTING_KEY);
-        codewordSetting.setValue("geheim");
-        when(appSettingRepository.findById(CODEWORD_SETTING_KEY)).thenReturn(Optional.of(codewordSetting));
-        when(passwordEncoder.encode(any())).thenReturn("hashed-password");
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userStore.count()).thenReturn(10L);
+        when(codewordStore.find()).thenReturn(Optional.of(new Codeword("geheim")));
+        when(userStore.create("newuser", "rawPassword", false)).thenReturn(CREATED);
 
-        RegisterRequest request = new RegisterRequest("newuser", "rawPassword", "geheim");
-
-        RegisterResponse result = authService.register(request);
-
-        assertThat(result.username()).isEqualTo("newuser");
+        assertThat(authService.register(registration("geheim"))).isEqualTo(CREATED);
     }
 
-    @Test
-    void registerAtCapWithWrongCodewordThrowsAndDoesNotSave() {
-        when(userRepository.count()).thenReturn(10L);
-        AppSetting codewordSetting = new AppSetting();
-        codewordSetting.setKey(CODEWORD_SETTING_KEY);
-        codewordSetting.setValue("geheim");
-        when(appSettingRepository.findById(CODEWORD_SETTING_KEY)).thenReturn(Optional.of(codewordSetting));
-
-        RegisterRequest request = new RegisterRequest("newuser", "rawPassword", "falsch");
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = "falsch")
+    void registerAtCapWithWrongOrMissingCodewordThrowsAndDoesNotSave(String codeword) {
+        when(userStore.count()).thenReturn(10L);
+        when(codewordStore.find()).thenReturn(Optional.of(new Codeword("geheim")));
 
         assertThatExceptionOfType(InvalidCodewordException.class)
-                .isThrownBy(() -> authService.register(request));
-        verify(userRepository, never()).save(any());
-    }
-
-    @Test
-    void registerAtCapWithMissingCodewordThrowsAndDoesNotSave() {
-        when(userRepository.count()).thenReturn(10L);
-        AppSetting codewordSetting = new AppSetting();
-        codewordSetting.setKey(CODEWORD_SETTING_KEY);
-        codewordSetting.setValue("geheim");
-        when(appSettingRepository.findById(CODEWORD_SETTING_KEY)).thenReturn(Optional.of(codewordSetting));
-
-        RegisterRequest request = new RegisterRequest("newuser", "rawPassword", null);
-
-        assertThatExceptionOfType(InvalidCodewordException.class)
-                .isThrownBy(() -> authService.register(request));
-        verify(userRepository, never()).save(any());
+                .isThrownBy(() -> authService.register(registration(codeword)));
+        verify(userStore, never()).create(any(), any(), anyBoolean());
     }
 
     @Test
     void registerAtCapWithNoCodewordConfiguredIsOpenAndCreatesUser() {
-        when(userRepository.count()).thenReturn(10L);
-        when(appSettingRepository.findById(CODEWORD_SETTING_KEY)).thenReturn(Optional.empty());
-        when(passwordEncoder.encode(any())).thenReturn("hashed-password");
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userStore.count()).thenReturn(10L);
+        when(codewordStore.find()).thenReturn(Optional.empty());
+        when(userStore.create("newuser", "rawPassword", false)).thenReturn(CREATED);
 
-        RegisterRequest request = new RegisterRequest("newuser", "rawPassword", null);
-
-        RegisterResponse result = authService.register(request);
-
-        assertThat(result.username()).isEqualTo("newuser");
+        assertThat(authService.register(registration(null))).isEqualTo(CREATED);
     }
 
     @Test
     void registerFirstUserBecomesAdmin() {
-        when(userRepository.count()).thenReturn(0L);
-        when(passwordEncoder.encode(any())).thenReturn("hashed-password");
-        ArgumentCaptor<User> savedUser = ArgumentCaptor.forClass(User.class);
-        when(userRepository.save(savedUser.capture())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userStore.count()).thenReturn(0L);
 
-        authService.register(new RegisterRequest("betreiber", "rawPassword", null));
+        authService.register(registration(null));
 
-        assertThat(savedUser.getValue()).isInstanceOf(Admin.class);
+        verify(userStore).create("newuser", "rawPassword", true);
     }
 
     @Test
     void registerLaterUserIsNoAdmin() {
-        when(userRepository.count()).thenReturn(1L);
-        when(passwordEncoder.encode(any())).thenReturn("hashed-password");
-        ArgumentCaptor<User> savedUser = ArgumentCaptor.forClass(User.class);
-        when(userRepository.save(savedUser.capture())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userStore.count()).thenReturn(1L);
 
-        authService.register(new RegisterRequest("zweiter", "rawPassword", null));
+        authService.register(registration(null));
 
-        assertThat(savedUser.getValue()).isNotInstanceOf(Admin.class);
+        verify(userStore).create("newuser", "rawPassword", false);
     }
 
     @Test
     void registerUsernameAlreadyTakenThrowsAndDoesNotSave() {
-        when(userRepository.count()).thenReturn(0L);
-        when(userRepository.existsByUsername("newuser")).thenReturn(true);
-
-        RegisterRequest request = new RegisterRequest("newuser", "rawPassword", null);
+        when(userStore.count()).thenReturn(0L);
+        when(userStore.existsByUsername("newuser")).thenReturn(true);
 
         assertThatExceptionOfType(UsernameAlreadyExistsException.class)
-                .isThrownBy(() -> authService.register(request));
-        verify(userRepository, never()).save(any());
-    }
-
-    @Test
-    void registerNeverStoresPlaintextPassword() {
-        when(userRepository.count()).thenReturn(0L);
-        when(passwordEncoder.encode("rawPassword")).thenReturn("hashed-password");
-        ArgumentCaptor<User> savedUser = ArgumentCaptor.forClass(User.class);
-        when(userRepository.save(savedUser.capture())).thenAnswer(invocation -> invocation.getArgument(0));
-
-        RegisterRequest request = new RegisterRequest("newuser", "rawPassword", null);
-
-        authService.register(request);
-
-        assertThat(savedUser.getValue().getPasswordHash())
-                .isEqualTo("hashed-password")
-                .isNotEqualTo("rawPassword");
+                .isThrownBy(() -> authService.register(registration(null)));
+        verify(userStore, never()).create(any(), any(), anyBoolean());
     }
 
     @Test
@@ -187,12 +126,14 @@ class AuthServiceTest {
                 ArgumentCaptor.forClass(UsernamePasswordAuthenticationToken.class);
         when(authenticationManager.authenticate(tokenCaptor.capture())).thenReturn(expectedAuthentication);
 
-        LoginRequest request = new LoginRequest("testuser", "rawPassword");
-
-        Authentication result = authService.login(request);
+        Authentication result = authService.login(new Login("testuser", "rawPassword"));
 
         assertThat(result).isEqualTo(expectedAuthentication);
         assertThat(tokenCaptor.getValue().getPrincipal()).isEqualTo("testuser");
         assertThat(tokenCaptor.getValue().getCredentials()).isEqualTo("rawPassword");
+    }
+
+    private static Registration registration(String codeword) {
+        return new Registration("newuser", "rawPassword", codeword);
     }
 }

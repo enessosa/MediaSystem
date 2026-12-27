@@ -8,5 +8,5 @@ import lombok.NoArgsConstructor;
 @Entity
 @DiscriminatorValue("ADMIN")
 @NoArgsConstructor
-public class Admin extends User {
+public class AdminEntity extends UserEntity {
 }
