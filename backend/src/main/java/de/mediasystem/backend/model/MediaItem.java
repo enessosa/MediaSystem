@@ -10,7 +10,6 @@ import lombok.Setter;
 
 /**
  * Ein Medium, so wie die API es empfängt und ausgibt und wie Provider und Services damit arbeiten.
- * Gespeichert wird es als {@link MediaItemEntity}.
  */
 @Getter
 @Setter

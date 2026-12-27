@@ -1,7 +1,7 @@
 package de.mediasystem.backend.api;
 
 import de.mediasystem.backend.db.UserRepository;
-import de.mediasystem.backend.model.roles.User;
+import de.mediasystem.backend.model.roles.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,7 +80,7 @@ class SessionHandlingTest {
     }
 
     private void createUser(String username) {
-        User user = new User();
+        UserEntity user = new UserEntity();
         user.setUsername(username);
         user.setPasswordHash(passwordEncoder.encode("passwort"));
         userRepository.saveAndFlush(user);

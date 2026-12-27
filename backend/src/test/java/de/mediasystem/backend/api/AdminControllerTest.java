@@ -1,7 +1,6 @@
 package de.mediasystem.backend.api;
 
-import de.mediasystem.backend.api.dto.CodewordResponse;
-import de.mediasystem.backend.api.dto.UpdateCodewordRequest;
+import de.mediasystem.backend.model.Codeword;
 import de.mediasystem.backend.service.AdminService;
 import lombok.NonNull;
 import org.junit.jupiter.api.Test;
@@ -27,22 +26,22 @@ class AdminControllerTest {
 
     @Test
     void updateCodewordValidRequestReturnsNoContentAndCallsService() {
-        UpdateCodewordRequest request = new UpdateCodewordRequest("neuesGeheimnis");
+        Codeword codeword = new Codeword("neuesGeheimnis");
 
-        ResponseEntity<@NonNull Void> response = adminController.updateCodeword(request);
+        ResponseEntity<@NonNull Void> response = adminController.updateCodeword(codeword);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        verify(adminService).updateCodeword("neuesGeheimnis");
+        verify(adminService).updateCodeword(codeword);
     }
 
     @Test
     void getCodewordReturnsOkWithCurrentCodeword() {
-        when(adminService.getCodeword()).thenReturn("geheim");
+        when(adminService.getCodeword()).thenReturn(new Codeword("geheim"));
 
-        ResponseEntity<@NonNull CodewordResponse> response = adminController.getCodeword();
+        ResponseEntity<@NonNull Codeword> response = adminController.getCodeword();
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo(new CodewordResponse("geheim"));
+        assertThat(response.getBody()).isEqualTo(new Codeword("geheim"));
     }
 
     @Test

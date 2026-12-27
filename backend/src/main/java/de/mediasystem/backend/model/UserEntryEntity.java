@@ -1,6 +1,6 @@
 package de.mediasystem.backend.model;
 
-import de.mediasystem.backend.model.roles.User;
+import de.mediasystem.backend.model.roles.UserEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -34,7 +34,7 @@ public class UserEntryEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private UserEntity user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "media_item_id", nullable = false)

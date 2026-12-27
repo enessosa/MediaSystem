@@ -1,13 +1,14 @@
 import { apiFetch } from './client'
 
-export interface MeResponse {
+export interface User {
   id: number
   username: string
   admin: boolean
+  createdAt: string
 }
 
-export function getCurrentUser(): Promise<MeResponse> {
-  return apiFetch<MeResponse>('/users/me')
+export function getCurrentUser(): Promise<User> {
+  return apiFetch<User>('/users/me')
 }
 
 export function changePassword(currentPassword: string, newPassword: string): Promise<void> {

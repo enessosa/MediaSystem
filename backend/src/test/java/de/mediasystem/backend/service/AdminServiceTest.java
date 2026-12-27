@@ -1,10 +1,9 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.db.AppSettingRepository;
-import de.mediasystem.backend.model.AppSetting;
+import de.mediasystem.backend.db.CodewordStore;
+import de.mediasystem.backend.model.Codeword;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -19,58 +18,38 @@ import static org.mockito.Mockito.when;
 class AdminServiceTest {
 
     @Mock
-    private AppSettingRepository appSettingRepository;
+    private CodewordStore codewordStore;
 
     @InjectMocks
     private AdminService adminService;
 
     @Test
-    void updateCodewordCreatesNewSettingWhenNoneExists() {
-        when(appSettingRepository.findById("signup_codeword")).thenReturn(Optional.empty());
+    void updateCodewordSavesCodeword() {
+        Codeword codeword = new Codeword("neuesGeheimnis");
 
-        adminService.updateCodeword("neuesGeheimnis");
+        adminService.updateCodeword(codeword);
 
-        ArgumentCaptor<AppSetting> captor = ArgumentCaptor.forClass(AppSetting.class);
-        verify(appSettingRepository).save(captor.capture());
-        assertThat(captor.getValue().getKey()).isEqualTo("signup_codeword");
-        assertThat(captor.getValue().getValue()).isEqualTo("neuesGeheimnis");
+        verify(codewordStore).save(codeword);
     }
 
     @Test
-    void updateCodewordOverwritesExistingSetting() {
-        AppSetting existing = new AppSetting();
-        existing.setKey("signup_codeword");
-        existing.setValue("altesGeheimnis");
-        when(appSettingRepository.findById("signup_codeword")).thenReturn(Optional.of(existing));
+    void getCodewordReturnsStoredCodeword() {
+        when(codewordStore.find()).thenReturn(Optional.of(new Codeword("geheim")));
 
-        adminService.updateCodeword("neuesGeheimnis");
-
-        ArgumentCaptor<AppSetting> captor = ArgumentCaptor.forClass(AppSetting.class);
-        verify(appSettingRepository).save(captor.capture());
-        assertThat(captor.getValue().getValue()).isEqualTo("neuesGeheimnis");
+        assertThat(adminService.getCodeword()).isEqualTo(new Codeword("geheim"));
     }
 
     @Test
-    void getCodewordReturnsStoredValue() {
-        AppSetting existing = new AppSetting();
-        existing.setKey("signup_codeword");
-        existing.setValue("geheim");
-        when(appSettingRepository.findById("signup_codeword")).thenReturn(Optional.of(existing));
+    void getCodewordWithoutSettingReturnsNullValue() {
+        when(codewordStore.find()).thenReturn(Optional.empty());
 
-        assertThat(adminService.getCodeword()).isEqualTo("geheim");
+        assertThat(adminService.getCodeword().codeword()).isNull();
     }
 
     @Test
-    void getCodewordWithoutSettingReturnsNull() {
-        when(appSettingRepository.findById("signup_codeword")).thenReturn(Optional.empty());
-
-        assertThat(adminService.getCodeword()).isNull();
-    }
-
-    @Test
-    void deleteCodewordRemovesSetting() {
+    void deleteCodewordRemovesCodeword() {
         adminService.deleteCodeword();
 
-        verify(appSettingRepository).deleteById("signup_codeword");
+        verify(codewordStore).delete();
     }
 }

@@ -1,10 +1,8 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.api.dto.ChangePasswordRequest;
-import de.mediasystem.backend.api.dto.MeResponse;
-import de.mediasystem.backend.db.UserRepository;
-import de.mediasystem.backend.model.roles.Admin;
-import de.mediasystem.backend.model.roles.User;
+import de.mediasystem.backend.api.action.PasswordChange;
+import de.mediasystem.backend.db.UserStore;
+import de.mediasystem.backend.model.User;
 import de.mediasystem.backend.service.exception.LastAdminException;
 import de.mediasystem.backend.service.exception.WrongPasswordException;
 import org.junit.jupiter.api.Test;
@@ -12,8 +10,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.Instant;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -27,128 +25,90 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 
-    @Mock
-    private UserRepository userRepository;
+    private static final Instant CREATED_AT = Instant.parse("2026-12-01T10:00:00Z");
+    private static final User USER = new User(7L, "enes", false, CREATED_AT);
+    private static final User ADMIN = new User(1L, "chef", true, CREATED_AT);
 
     @Mock
-    private PasswordEncoder passwordEncoder;
+    private UserStore userStore;
 
     @InjectMocks
     private UserService userService;
 
     @Test
-    void getCurrentUserReturnsUserDataWithoutAdminFlag() {
-        User user = new User();
-        user.setId(7L);
-        user.setUsername("enes");
-        when(userRepository.findByUsername("enes")).thenReturn(Optional.of(user));
+    void getCurrentUserReturnsUser() {
+        when(userStore.findByUsername("enes")).thenReturn(Optional.of(USER));
 
-        MeResponse response = userService.getCurrentUser("enes");
-
-        assertThat(response).isEqualTo(new MeResponse(7L, "enes", false));
-    }
-
-    @Test
-    void getCurrentUserSetsAdminFlagForAdmin() {
-        // Hibernate liefert für Zeilen mit role = 'ADMIN' eine Admin-Instanz - das simulieren wir hier
-        Admin admin = new Admin();
-        admin.setId(1L);
-        admin.setUsername("chef");
-        when(userRepository.findByUsername("chef")).thenReturn(Optional.of(admin));
-
-        MeResponse response = userService.getCurrentUser("chef");
-
-        assertThat(response.admin()).isTrue();
+        assertThat(userService.getCurrentUser("enes")).isEqualTo(USER);
+        assertThat(userService.getUserIdByUsername("enes")).isEqualTo(7L);
     }
 
     @Test
     void getCurrentUserThrowsWhenUserDoesNotExist() {
-        when(userRepository.findByUsername("geloescht")).thenReturn(Optional.empty());
+        when(userStore.findByUsername("geloescht")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> userService.getCurrentUser("geloescht"))
                 .isInstanceOf(NoSuchElementException.class);
     }
 
     @Test
-    void changePasswordWithCorrectCurrentPasswordStoresNewHash() {
-        User user = userWithHash("alter-hash");
-        when(userRepository.findByUsername("enes")).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("altesPasswort", "alter-hash")).thenReturn(true);
-        when(passwordEncoder.encode("neuesPasswort")).thenReturn("neuer-hash");
+    void changePasswordWithCorrectCurrentPasswordStoresNewPassword() {
+        givenUserWithPassword(USER, "altesPasswort", true);
 
-        userService.changePassword("enes", new ChangePasswordRequest("altesPasswort", "neuesPasswort"));
+        userService.changePassword("enes", new PasswordChange("altesPasswort", "neuesPasswort"));
 
-        assertThat(user.getPasswordHash()).isEqualTo("neuer-hash");
-        verify(userRepository).save(user);
+        verify(userStore).changePassword(7L, "neuesPasswort");
     }
 
     @Test
     void changePasswordWithWrongCurrentPasswordThrowsAndSavesNothing() {
-        User user = userWithHash("alter-hash");
-        when(userRepository.findByUsername("enes")).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("falsch", "alter-hash")).thenReturn(false);
+        givenUserWithPassword(USER, "falsch", false);
 
-        assertThatThrownBy(() -> userService.changePassword("enes",
-                new ChangePasswordRequest("falsch", "neuesPasswort")))
+        assertThatThrownBy(() -> userService.changePassword("enes", new PasswordChange("falsch", "neuesPasswort")))
                 .isInstanceOf(WrongPasswordException.class);
-        assertThat(user.getPasswordHash()).isEqualTo("alter-hash");
-        verify(userRepository, never()).save(any());
+        verify(userStore, never()).changePassword(any(), any());
     }
 
     @Test
     void deleteAccountWithCorrectPasswordDeletesUser() {
-        User user = userWithHash("hash");
-        when(userRepository.findByUsername("enes")).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("passwort", "hash")).thenReturn(true);
+        givenUserWithPassword(USER, "passwort", true);
 
         userService.deleteAccount("enes", "passwort");
 
-        verify(userRepository).delete(user);
+        verify(userStore).delete(7L);
     }
 
     @Test
     void deleteAccountWithWrongPasswordThrowsAndDeletesNothing() {
-        User user = userWithHash("hash");
-        when(userRepository.findByUsername("enes")).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("falsch", "hash")).thenReturn(false);
+        givenUserWithPassword(USER, "falsch", false);
 
         assertThatThrownBy(() -> userService.deleteAccount("enes", "falsch"))
                 .isInstanceOf(WrongPasswordException.class);
-        verify(userRepository, never()).delete(any());
-    }
-
-    private User userWithHash(String passwordHash) {
-        User user = new User();
-        user.setUsername("enes");
-        user.setPasswordHash(passwordHash);
-        return user;
+        verify(userStore, never()).delete(any());
     }
 
     @Test
     void deleteAccountOfLastAdminThrowsAndDeletesNothing() {
-        Admin admin = new Admin();
-        admin.setUsername("chef");
-        admin.setPasswordHash("hash");
-        when(userRepository.findByUsername("chef")).thenReturn(Optional.of(admin));
-        when(passwordEncoder.matches("passwort", "hash")).thenReturn(true);
-        when(userRepository.countAdmins()).thenReturn(1L);
+        givenUserWithPassword(ADMIN, "passwort", true);
+        when(userStore.countAdmins()).thenReturn(1L);
 
         assertThatThrownBy(() -> userService.deleteAccount("chef", "passwort"))
                 .isInstanceOf(LastAdminException.class);
-        verify(userRepository, never()).delete(any());
+        verify(userStore, never()).delete(any());
     }
 
     @Test
     void deleteAccountOfAdminWithOtherAdminsDeletesUser() {
-        Admin admin = new Admin();
-        admin.setUsername("chef");
-        admin.setPasswordHash("hash");
-        when(userRepository.findByUsername("chef")).thenReturn(Optional.of(admin));
-        when(passwordEncoder.matches("passwort", "hash")).thenReturn(true);
-        when(userRepository.countAdmins()).thenReturn(2L);
+        givenUserWithPassword(ADMIN, "passwort", true);
+        when(userStore.countAdmins()).thenReturn(2L);
 
         userService.deleteAccount("chef", "passwort");
 
-        verify(userRepository).delete(admin);
+        verify(userStore).delete(1L);
+    }
+
+    private void givenUserWithPassword(User user, String password, boolean matches) {
+        when(userStore.findByUsername(user.username())).thenReturn(Optional.of(user));
+        when(userStore.passwordMatches(user.id(), password)).thenReturn(matches);
     }
 }

@@ -1,8 +1,8 @@
 package de.mediasystem.backend.api;
 
-import de.mediasystem.backend.api.dto.LoginRequest;
-import de.mediasystem.backend.api.dto.RegisterRequest;
-import de.mediasystem.backend.api.dto.RegisterResponse;
+import de.mediasystem.backend.api.action.Login;
+import de.mediasystem.backend.api.action.Registration;
+import de.mediasystem.backend.model.User;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -33,23 +33,23 @@ public class AuthController {
     }
 
     @PostMapping("/auth/register")
-    public ResponseEntity<@NonNull RegisterResponse> register(@RequestBody @Valid RegisterRequest request) {
-        return ResponseEntity.status(201).body(authService.register(request));
+    public ResponseEntity<@NonNull User> register(@RequestBody @Valid Registration registration) {
+        return ResponseEntity.status(201).body(authService.register(registration));
     }
 
     /**
      * Loggt einen Nutzer per Username ein und persistiert die Server-Side Session. Eine schon bestehende
      * Session bekommt dabei eine neue ID (Schutz vor Session-Fixation).
-     * @param request Login-Credentials
+     * @param login Login-Credentials
      * @param httpServletRequest die eingehende HTTP-Anfrage, für die die Session gespeichert wird
      * @param httpServletResponse die HTTP-Antwort, in die das Session-Cookie geschrieben wird
      * @return das Authentication-Objekt des eingeloggten Nutzers
      */
     @PostMapping("/auth/login")
-    public ResponseEntity<@NonNull Authentication> login(@RequestBody @Valid LoginRequest request,
+    public ResponseEntity<@NonNull Authentication> login(@RequestBody @Valid Login login,
                                                          HttpServletRequest httpServletRequest,
                                                          HttpServletResponse httpServletResponse) {
-        Authentication auth = authService.login(request);
+        Authentication auth = authService.login(login);
         sessionStrategy.onAuthentication(auth, httpServletRequest, httpServletResponse);
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(auth);

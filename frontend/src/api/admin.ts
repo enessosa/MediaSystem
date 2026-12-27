@@ -3,7 +3,7 @@ import { apiFetch } from './client'
 export const CODEWORD_PATH = '/admin/codeword'
 
 /** null, wenn kein Codewort gesetzt ist – dann ist die Registrierung offen. */
-export interface CodewordResponse {
+export interface Codeword {
   codeword: string | null
 }
 

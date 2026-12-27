@@ -1,19 +1,15 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.db.RoadmapRepository;
-import de.mediasystem.backend.db.UserRepository;
-import de.mediasystem.backend.model.Roadmap;
+import de.mediasystem.backend.db.RoadmapStore;
 import de.mediasystem.backend.model.RoadmapScope;
-import de.mediasystem.backend.model.roles.User;
 import de.mediasystem.backend.service.exception.InvalidRoadmapException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Speichert die Roadmap-Canvases. Der Inhalt ist ein JSON-Dokument, dessen Aufbau nur das Frontend kennt;
+ * Liest und speichert die Roadmap-Canvases. Der Inhalt ist ein JSON-Dokument, dessen Aufbau nur das Frontend kennt;
  * hier wird nur geprüft, dass es ein Objekt mit den Listen {@code nodes} und {@code edges} ist und nicht zu groß.
  */
 @Service
@@ -27,12 +23,10 @@ public class RoadmapService {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private final RoadmapRepository roadmapRepository;
-    private final UserRepository userRepository;
+    private final RoadmapStore roadmapStore;
 
-    public RoadmapService(RoadmapRepository roadmapRepository, UserRepository userRepository) {
-        this.roadmapRepository = roadmapRepository;
-        this.userRepository = userRepository;
+    public RoadmapService(RoadmapStore roadmapStore) {
+        this.roadmapStore = roadmapStore;
     }
 
     /**
@@ -41,12 +35,8 @@ public class RoadmapService {
      * @param scope welche Roadmap
      * @return das gespeicherte JSON-Dokument oder eine leere Roadmap
      */
-    @Transactional(readOnly = true)
     public String getRoadmap(String username, RoadmapScope scope) {
-        User user = userRepository.findByUsername(username).orElseThrow();
-        return roadmapRepository.findByUserIdAndScope(user.getId(), scope)
-                .map(Roadmap::getContent)
-                .orElse(EMPTY_ROADMAP);
+        return roadmapStore.findContent(username, scope).orElse(EMPTY_ROADMAP);
     }
 
     /**
@@ -56,18 +46,9 @@ public class RoadmapService {
      * @param content das JSON-Dokument des Canvas
      * @throws InvalidRoadmapException wenn der Inhalt kein gültiges Roadmap-Dokument ist
      */
-    @Transactional
     public void saveRoadmap(String username, RoadmapScope scope, String content) {
         validate(content);
-        User user = userRepository.findByUsername(username).orElseThrow();
-        Roadmap roadmap = roadmapRepository.findByUserIdAndScope(user.getId(), scope).orElseGet(() -> {
-            Roadmap created = new Roadmap();
-            created.setUser(user);
-            created.setScope(scope);
-            return created;
-        });
-        roadmap.setContent(content);
-        roadmapRepository.save(roadmap);
+        roadmapStore.saveContent(username, scope, content);
     }
 
     private void validate(String content) {

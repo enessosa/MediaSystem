@@ -1,8 +1,8 @@
 package de.mediasystem.backend.api;
 
-import de.mediasystem.backend.api.dto.LoginRequest;
-import de.mediasystem.backend.api.dto.RegisterRequest;
-import de.mediasystem.backend.api.dto.RegisterResponse;
+import de.mediasystem.backend.api.action.Login;
+import de.mediasystem.backend.api.action.Registration;
+import de.mediasystem.backend.model.User;
 import de.mediasystem.backend.service.AuthService;
 
 import java.time.Instant;
@@ -44,28 +44,28 @@ class AuthControllerTest {
 
     @Test
     void registerValidRequestReturnsCreatedAndCallsService() {
-        RegisterResponse registerResponse = new RegisterResponse(1L, "newuser", Instant.now());
-        when(authService.register(any(RegisterRequest.class))).thenReturn(registerResponse);
+        User user = new User(1L, "newuser", false, Instant.now());
+        when(authService.register(any(Registration.class))).thenReturn(user);
 
-        RegisterRequest request = new RegisterRequest("newuser", "rawPassword", null);
+        Registration registration = new Registration("newuser", "rawPassword", null);
 
-        ResponseEntity<?> response = authController.register(request);
+        ResponseEntity<?> response = authController.register(registration);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        assertThat(response.getBody()).isEqualTo(registerResponse);
-        verify(authService).register(request);
+        assertThat(response.getBody()).isEqualTo(user);
+        verify(authService).register(registration);
     }
 
     @Test
     void loginValidCredentialsReturnsOkAndPersistsSecurityContext() {
         Authentication authentication = mock(Authentication.class);
-        when(authService.login(any(LoginRequest.class))).thenReturn(authentication);
+        when(authService.login(any(Login.class))).thenReturn(authentication);
 
-        LoginRequest request = new LoginRequest("testuser", "rawPassword");
+        Login login = new Login("testuser", "rawPassword");
         HttpServletRequest httpRequest = mock(HttpServletRequest.class);
         HttpServletResponse httpResponse = mock(HttpServletResponse.class);
 
-        ResponseEntity<?> response = authController.login(request, httpRequest, httpResponse);
+        ResponseEntity<?> response = authController.login(login, httpRequest, httpResponse);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEqualTo(authentication);

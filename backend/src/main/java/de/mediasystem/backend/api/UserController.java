@@ -1,8 +1,8 @@
 package de.mediasystem.backend.api;
 
-import de.mediasystem.backend.api.dto.ChangePasswordRequest;
-import de.mediasystem.backend.api.dto.DeleteAccountRequest;
-import de.mediasystem.backend.api.dto.MeResponse;
+import de.mediasystem.backend.api.action.AccountDeletion;
+import de.mediasystem.backend.api.action.PasswordChange;
+import de.mediasystem.backend.model.User;
 import de.mediasystem.backend.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -33,42 +33,42 @@ public class UserController {
     /**
      * Liefert die Daten des aktuell eingeloggten Nutzers aus der Session.
      * @param authentication der eingeloggte Nutzer, von Spring Security aus der Session eingesetzt
-     * @return id, Username, E-Mail und ob der Nutzer Admin ist
+     * @return der Nutzer, ohne Passwort-Hash
      */
     @GetMapping("/users/me")
-    public ResponseEntity<@NonNull MeResponse> getCurrentUser(Authentication authentication) {
+    public ResponseEntity<@NonNull User> getCurrentUser(Authentication authentication) {
         String username = authentication.getName();
         return ResponseEntity.ok(userService.getCurrentUser(username));
     }
 
     /**
      * Ändert das Passwort des eingeloggten Nutzers. Die aktuelle Session bleibt gültig.
-     * @param request aktuelles und neues Passwort
+     * @param change aktuelles und neues Passwort
      * @param authentication der eingeloggte Nutzer
      * @return 204 ohne Body
      */
     @PutMapping("/users/me/password")
-    public ResponseEntity<@NonNull Void> changePassword(@RequestBody @Valid ChangePasswordRequest request,
+    public ResponseEntity<@NonNull Void> changePassword(@RequestBody @Valid PasswordChange change,
                                                         Authentication authentication) {
-        userService.changePassword(authentication.getName(), request);
+        userService.changePassword(authentication.getName(), change);
         return ResponseEntity.noContent().build();
     }
 
     /**
      * Löscht den Account des eingeloggten Nutzers und beendet danach alle seine Sessions, auch auf anderen
      * Geräten - sonst hinge eine Session an einem User, den es nicht mehr gibt.
-     * @param request das Passwort zur Bestätigung
+     * @param deletion das Passwort zur Bestätigung
      * @param authentication der eingeloggte Nutzer
      * @param httpServletRequest die Anfrage, deren Session beendet wird
      * @param httpServletResponse die Antwort
      * @return 204 ohne Body
      */
     @DeleteMapping("/users/me")
-    public ResponseEntity<@NonNull Void> deleteAccount(@RequestBody @Valid DeleteAccountRequest request,
+    public ResponseEntity<@NonNull Void> deleteAccount(@RequestBody @Valid AccountDeletion deletion,
                                                        Authentication authentication,
                                                        HttpServletRequest httpServletRequest,
                                                        HttpServletResponse httpServletResponse) {
-        userService.deleteAccount(authentication.getName(), request.password());
+        userService.deleteAccount(authentication.getName(), deletion.password());
         sessionRegistry.getAllSessions(authentication.getPrincipal(), false).forEach(SessionInformation::expireNow);
         new SecurityContextLogoutHandler().logout(httpServletRequest, httpServletResponse, authentication);
         return ResponseEntity.noContent().build();

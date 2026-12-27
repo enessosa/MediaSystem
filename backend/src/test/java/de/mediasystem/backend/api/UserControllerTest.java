@@ -1,8 +1,8 @@
 package de.mediasystem.backend.api;
 
-import de.mediasystem.backend.api.dto.ChangePasswordRequest;
-import de.mediasystem.backend.api.dto.DeleteAccountRequest;
-import de.mediasystem.backend.api.dto.MeResponse;
+import de.mediasystem.backend.api.action.AccountDeletion;
+import de.mediasystem.backend.api.action.PasswordChange;
+import de.mediasystem.backend.model.User;
 import de.mediasystem.backend.service.UserService;
 import lombok.NonNull;
 import org.junit.jupiter.api.Test;
@@ -17,6 +17,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.session.SessionRegistry;
+
+import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -39,10 +41,10 @@ class UserControllerTest {
     void getCurrentUserReturnsOkWithDataOfLoggedInUser() {
         Authentication authentication = mock(Authentication.class);
         when(authentication.getName()).thenReturn("enes");
-        MeResponse me = new MeResponse(7L, "enes", false);
+        User me = new User(7L, "enes", false, Instant.now());
         when(userService.getCurrentUser("enes")).thenReturn(me);
 
-        ResponseEntity<@NonNull MeResponse> response = userController.getCurrentUser(authentication);
+        ResponseEntity<@NonNull User> response = userController.getCurrentUser(authentication);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEqualTo(me);
@@ -52,12 +54,12 @@ class UserControllerTest {
     void changePasswordReturnsNoContentAndPassesUsernameToService() {
         Authentication authentication = mock(Authentication.class);
         when(authentication.getName()).thenReturn("enes");
-        ChangePasswordRequest request = new ChangePasswordRequest("alt", "neu");
+        PasswordChange change = new PasswordChange("alt", "neu");
 
-        ResponseEntity<@NonNull Void> response = userController.changePassword(request, authentication);
+        ResponseEntity<@NonNull Void> response = userController.changePassword(change, authentication);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        verify(userService).changePassword("enes", request);
+        verify(userService).changePassword("enes", change);
     }
 
     @Test
@@ -69,7 +71,7 @@ class UserControllerTest {
         httpRequest.setSession(session);
 
         ResponseEntity<@NonNull Void> response = userController.deleteAccount(
-                new DeleteAccountRequest("passwort"), authentication, httpRequest, new MockHttpServletResponse());
+                new AccountDeletion("passwort"), authentication, httpRequest, new MockHttpServletResponse());
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         verify(userService).deleteAccount("enes", "passwort");

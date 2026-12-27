@@ -1,8 +1,6 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.db.UserRepository;
-import de.mediasystem.backend.model.roles.Admin;
-import de.mediasystem.backend.model.roles.User;
+import de.mediasystem.backend.db.UserStore;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -13,22 +11,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class AppUserDetailsService implements UserDetailsService {
 
-    /**
-     * das ist die verbindung zum UserRepository.
-     */
-    private final UserRepository userRepository;
+    private final UserStore userStore;
 
-    /**
-     * Konstruktor Injection.
-     * @param userRepository als Bean von Springboot eingesetzt.
-     */
-    public AppUserDetailsService(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public AppUserDetailsService(UserStore userStore) {
+        this.userStore = userStore;
     }
 
     /**
-     * Lädt den Nutzer zum Username aus der DB und mappt ihn auf.
-     * Aufgerufen von Spring Security beim Login.
+     * Lädt die Login-Daten zum Username. Aufgerufen von Spring Security beim Login.
      *
      * @param username der eingegebene Username
      * @return UserDetails des Nutzers
@@ -36,17 +26,7 @@ public class AppUserDetailsService implements UserDetailsService {
      */
     @Override
     public @NonNull UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException(username));
-        // Hibernate liefert dank @Inheritance(SINGLE_TABLE) je nach "role"-Discriminator-Spalte
-        // tatsächlich eine Admin- oder eine User-Instanz zurück - instanceof funktioniert also echt.
-        String[] roles = user instanceof Admin ? new String[] {"USER", "ADMIN"} : new String[] {"USER"};
-        // hier ganzer pfad um klar zu machen dass es nicht das gleiceh ist  wie roles.User
-        return org.springframework.security.core.userdetails.User.builder()
-                .username(user.getUsername())
-                .password(user.getPasswordHash())
-                .roles(roles)
-                .build();
+        return userStore.findUserDetails(username).orElseThrow(() -> new UsernameNotFoundException(username));
     }
 
 }
