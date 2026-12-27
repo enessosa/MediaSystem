@@ -1,7 +1,7 @@
-package de.mediasystem.backend.db;
+package de.mediasystem.backend.db.repository;
 
+import de.mediasystem.backend.db.entity.SourceEntity;
 import de.mediasystem.backend.model.MediaType;
-import de.mediasystem.backend.model.SourceEntity;
 import de.mediasystem.backend.model.SourceType;
 import lombok.NonNull;
 import org.springframework.data.jpa.repository.JpaRepository;

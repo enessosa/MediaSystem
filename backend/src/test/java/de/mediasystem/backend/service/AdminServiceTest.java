@@ -1,6 +1,6 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.db.CodewordStore;
+import de.mediasystem.backend.db.store.CodewordStore;
 import de.mediasystem.backend.model.Codeword;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

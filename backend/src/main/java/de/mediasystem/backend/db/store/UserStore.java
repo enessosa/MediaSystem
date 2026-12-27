@@ -1,8 +1,9 @@
-package de.mediasystem.backend.db;
+package de.mediasystem.backend.db.store;
 
+import de.mediasystem.backend.db.entity.AdminEntity;
+import de.mediasystem.backend.db.entity.UserEntity;
+import de.mediasystem.backend.db.repository.UserRepository;
 import de.mediasystem.backend.model.User;
-import de.mediasystem.backend.model.roles.AdminEntity;
-import de.mediasystem.backend.model.roles.UserEntity;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;

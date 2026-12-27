@@ -1,4 +1,4 @@
-package de.mediasystem.backend.model.roles;
+package de.mediasystem.backend.db.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;

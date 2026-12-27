@@ -1,7 +1,7 @@
 package de.mediasystem.backend.service;
 
 import de.mediasystem.backend.api.action.PasswordChange;
-import de.mediasystem.backend.db.UserStore;
+import de.mediasystem.backend.db.store.UserStore;
 import de.mediasystem.backend.model.User;
 import de.mediasystem.backend.service.exception.LastAdminException;
 import de.mediasystem.backend.service.exception.WrongPasswordException;

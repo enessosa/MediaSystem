@@ -1,6 +1,6 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.db.UserStore;
+import de.mediasystem.backend.db.store.UserStore;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

@@ -1,6 +1,6 @@
-package de.mediasystem.backend.db;
+package de.mediasystem.backend.db.repository;
 
-import de.mediasystem.backend.model.roles.UserEntity;
+import de.mediasystem.backend.db.entity.UserEntity;
 import lombok.NonNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

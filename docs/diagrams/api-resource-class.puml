@@ -2,7 +2,7 @@
 title API – Resources and Actions
 hide empty members
 
-package "resources" {
+package "model" {
   class UserEntry <<resource>> {
     id: Long
     status: Status

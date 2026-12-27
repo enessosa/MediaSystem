@@ -1,6 +1,6 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.db.RoadmapStore;
+import de.mediasystem.backend.db.store.RoadmapStore;
 import de.mediasystem.backend.model.RoadmapScope;
 import de.mediasystem.backend.service.exception.InvalidRoadmapException;
 import org.springframework.stereotype.Service;

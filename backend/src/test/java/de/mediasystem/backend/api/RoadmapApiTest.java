@@ -1,7 +1,7 @@
 package de.mediasystem.backend.api;
 
-import de.mediasystem.backend.db.UserRepository;
-import de.mediasystem.backend.model.roles.UserEntity;
+import de.mediasystem.backend.db.entity.UserEntity;
+import de.mediasystem.backend.db.repository.UserRepository;
 import de.mediasystem.backend.service.RoadmapService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

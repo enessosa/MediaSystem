@@ -1,8 +1,10 @@
-package de.mediasystem.backend.db;
+package de.mediasystem.backend.db.store;
 
-import de.mediasystem.backend.model.RoadmapEntity;
+import de.mediasystem.backend.db.entity.RoadmapEntity;
+import de.mediasystem.backend.db.entity.UserEntity;
+import de.mediasystem.backend.db.repository.RoadmapRepository;
+import de.mediasystem.backend.db.repository.UserRepository;
 import de.mediasystem.backend.model.RoadmapScope;
-import de.mediasystem.backend.model.roles.UserEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

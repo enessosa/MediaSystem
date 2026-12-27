@@ -1,13 +1,17 @@
-package de.mediasystem.backend.db;
+package de.mediasystem.backend.db.store;
 
+import de.mediasystem.backend.db.entity.MediaItemEntity;
+import de.mediasystem.backend.db.entity.SourceEntity;
+import de.mediasystem.backend.db.entity.UserEntryEntity;
+import de.mediasystem.backend.db.repository.MediaItemRepository;
+import de.mediasystem.backend.db.repository.SourceRepository;
+import de.mediasystem.backend.db.repository.UserEntryRepository;
+import de.mediasystem.backend.db.repository.UserRepository;
 import de.mediasystem.backend.model.MediaItem;
-import de.mediasystem.backend.model.MediaItemEntity;
 import de.mediasystem.backend.model.MediaType;
-import de.mediasystem.backend.model.SourceEntity;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.model.Status;
 import de.mediasystem.backend.model.UserEntry;
-import de.mediasystem.backend.model.UserEntryEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

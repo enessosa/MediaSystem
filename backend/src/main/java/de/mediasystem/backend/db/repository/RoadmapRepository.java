@@ -1,6 +1,6 @@
-package de.mediasystem.backend.db;
+package de.mediasystem.backend.db.repository;
 
-import de.mediasystem.backend.model.RoadmapEntity;
+import de.mediasystem.backend.db.entity.RoadmapEntity;
 import de.mediasystem.backend.model.RoadmapScope;
 import lombok.NonNull;
 import org.springframework.data.jpa.repository.JpaRepository;
