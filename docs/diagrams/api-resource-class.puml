@@ -1,0 +1,92 @@
+@startuml api-resource-class
+title API – Resources and Actions
+hide empty members
+
+package "resources" {
+  class UserEntry <<resource>> {
+    id: Long
+    status: Status
+    {field} rating: Integer (1–10)
+    note: String
+    addedAt: Instant
+  }
+  class MediaItem <<resource>> {
+    id: Long
+    title: String
+    description: String
+    releaseYear: Integer
+    mediaType: MediaType
+    creator: String
+    coverUrl: String
+    sourceType: SourceType
+    externalId: String
+  }
+  class User <<resource>> {
+    id: Long
+    username: String
+    admin: boolean
+    createdAt: Instant
+  }
+  class Codeword <<resource>> {
+    codeword: String
+  }
+  enum Status {
+    WATCHING
+    COMPLETED
+    PLANNED
+    DROPPED
+  }
+  enum MediaType {
+    ANIME
+    MANGA
+    BOOK
+    SERIES
+    MOVIE
+    GAME
+  }
+  enum SourceType {
+    ANILIST
+    TMDB
+    OPENLIBRARY
+    RAWG
+    MANUAL
+  }
+}
+
+package "api.action" {
+  class Registration <<action>> {
+    {field} username: String (4–15)
+    password: String
+    codeword: String
+  }
+  class Login <<action>> {
+    identifier: String
+    password: String
+  }
+  class PasswordChange <<action>> {
+    currentPassword: String
+    newPassword: String
+  }
+  class AccountDeletion <<action>> {
+    password: String
+  }
+}
+
+UserEntry -right-> MediaItem : mediaItem
+UserEntry -down-> Status
+MediaItem -down-> MediaType
+MediaItem -down-> SourceType
+MediaItem -[hidden]right- User
+User -[hidden]down- Codeword
+Status -[hidden]down- Registration
+Registration -[hidden]right- Login
+Login -[hidden]right- PasswordChange
+PasswordChange -[hidden]right- AccountDeletion
+
+legend bottom left
+  Resources are sent and received as JSON. Actions are request bodies only, they carry plain-text passwords.
+  MediaItem: id is null until it is stored, externalId may only be missing for MANUAL.
+  UserEntry: a client can only change status, rating and note. The owner is not part of it.
+  User: contains neither password nor hash.
+endlegend
+@enduml

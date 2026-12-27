@@ -1,0 +1,88 @@
+@startuml media-persistence-class
+title Persistence – Media and List Entries
+hide empty members
+
+package "resources" {
+  class MediaItem <<resource>>
+  class UserEntry <<resource>>
+}
+
+package db {
+  class MediaStore <<@Transactional>> {
+    +findMediaItem(SourceType, String, MediaType): Optional<MediaItem>
+    +createMediaItem(MediaItem): MediaItem
+    +hasEntry(Long, Long): boolean
+    +createEntry(Long, Long, Status): UserEntry
+    +findEntries(Long): List<UserEntry>
+    +updateEntry(Long, Long, UserEntry): Optional<UserEntry>
+    +deleteEntry(Long, Long): boolean
+    -toNewEntity(MediaItem): MediaItemEntity
+    -toResource(MediaItemEntity): MediaItem
+    -toResource(UserEntryEntity): UserEntry
+  }
+  interface UserRepository
+  interface UserEntryRepository {
+    +findByUserId(Long)
+    +findByIdAndUserId(Long, Long)
+    +existsByUserIdAndMediaItemId(Long, Long)
+  }
+  interface MediaItemRepository
+  interface SourceRepository {
+    +findBySourceTypeAndExternalIdAndMediaType(...)
+  }
+}
+
+package "entities" {
+  class UserEntity <<entity>>
+  class UserEntryEntity <<entity>> {
+    id: Long
+    status: Status
+    rating: Integer
+    note: String
+    addedAt: Instant
+  }
+  class MediaItemEntity <<entity>> {
+    id: Long
+    title: String
+    description: String
+    releaseYear: Integer
+    creator: String
+    coverUrl: String
+    mediaType: MediaType
+  }
+  class SourceEntity <<entity>> {
+    id: Long
+    sourceType: SourceType
+    externalId: String
+    mediaType: MediaType
+  }
+  class MediaItemRelationEntity <<entity>> {
+    relationType: String
+  }
+}
+
+UserEntry -right-> MediaItem
+UserEntry <.down. MediaStore
+MediaItem <.down. MediaStore
+
+MediaStore -down-> UserRepository
+MediaStore -down-> UserEntryRepository
+MediaStore -down-> MediaItemRepository
+MediaStore -down-> SourceRepository
+
+UserRepository .down.> UserEntity
+UserEntryRepository .down.> UserEntryEntity
+MediaItemRepository .down.> MediaItemEntity
+SourceRepository .down.> SourceEntity
+
+UserEntryEntity "*" -left-> "1" UserEntity
+UserEntryEntity "*" -right-> "1" MediaItemEntity
+MediaItemEntity "1" *-right- "*" SourceEntity
+MediaItemEntity "1" *-down- "*" MediaItemRelationEntity
+
+legend bottom left
+  Only MediaStore converts between resources and entities, inside the transaction (lazy loading).
+  MediaItem combines MediaItemEntity with sourceType and externalId of its SourceEntity.
+  MediaItemRelationEntity is mapped (source and target item), but not used by the application yet.
+endlegend
+@enduml
