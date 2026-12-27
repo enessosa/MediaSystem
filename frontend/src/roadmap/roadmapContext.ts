@@ -1,11 +1,11 @@
 import { createContext, useContext } from 'react'
-import type { UserEntryResponse } from '../api/media'
+import type { UserEntry } from '../api/media'
 import type { NoteNodeData } from './model'
 
 /** Was Karten und Kanten vom Editor brauchen, ohne es durch React Flow durchreichen zu müssen. */
 export interface RoadmapContextValue {
   /** Live-Daten der eigenen Liste (Status, Rating) je Eintrags-ID. */
-  entries: Map<number, UserEntryResponse>
+  entries: Map<number, UserEntry>
   steps: Map<string, number>
   mediaIds: Set<string>
   /** Wie viele Elemente gerade ausgewählt sind: Toolbars erscheinen nur bei genau einem. */

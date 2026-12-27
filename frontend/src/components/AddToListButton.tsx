@@ -3,13 +3,13 @@ import { Button } from '@primer/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
-import { addToList, type MediaSearchResult } from '../api/media'
+import { addToList, type MediaItem } from '../api/media'
 import { useI18n } from '../i18n/useI18n'
 
 type AddState = 'idle' | 'saving' | 'exists' | 'error'
 
 interface AddToListButtonProps {
-  item: MediaSearchResult
+  item: MediaItem
   /** ID des Listeneintrags, falls das Medium schon in der Liste ist – dann führt der Button dorthin. */
   entryId?: number
   size?: 'small' | 'medium'

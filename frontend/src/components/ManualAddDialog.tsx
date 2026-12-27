@@ -1,13 +1,13 @@
 import { Banner, Dialog, FormControl, Select, Stack, TextInput, Textarea } from '@primer/react'
 import { useState } from 'react'
 import { describeError } from '../api/client'
-import { addToList, MEDIA_TYPES, type MediaType, type UserEntryResponse } from '../api/media'
+import { addToList, MEDIA_TYPES, type MediaType, type UserEntry } from '../api/media'
 import { useI18n } from '../i18n/useI18n'
 
 interface ManualAddDialogProps {
   initialTitle?: string
   onClose: () => void
-  onCreated: (entry: UserEntryResponse) => void
+  onCreated: (entry: UserEntry) => void
 }
 
 function ManualAddDialog({ initialTitle = '', onClose, onCreated }: ManualAddDialogProps) {

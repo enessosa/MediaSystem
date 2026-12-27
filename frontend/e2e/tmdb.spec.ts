@@ -4,6 +4,7 @@ import { mockApi } from './mockApi'
 const API = 'http://localhost:8080'
 
 const series = {
+  id: null,
   title: 'The Series',
   description: null,
   releaseYear: 2008,
@@ -20,7 +21,16 @@ test('a movie and a series with the same TMDB id are kept apart', async ({ page 
   await page.route(`${API}/media/search?**`, (route) => route.fulfill({ json: [series, movie] }))
   await page.route(`${API}/media/entries`, (route) =>
     route.fulfill({
-      json: [{ ...series, id: 1, status: 'PLANNED', rating: null, note: null, addedAt: '2026-11-01T10:00:00Z', mediaItemid: 1 }],
+      json: [
+        {
+          id: 1,
+          status: 'PLANNED',
+          rating: null,
+          note: null,
+          addedAt: '2026-11-01T10:00:00Z',
+          mediaItem: { ...series, id: 1 },
+        },
+      ],
     }),
   )
   await page.route(`${API}/media/items?**`, (route) => {

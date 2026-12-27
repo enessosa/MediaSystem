@@ -2,7 +2,6 @@ package de.mediasystem.backend.provider.tmdb;
 
 import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
-import de.mediasystem.backend.model.Source;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.provider.Provider;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -150,11 +149,8 @@ public class TmdbProvider implements Provider {
         item.setMediaType(isMovie ? MediaType.MOVIE : MediaType.SERIES);
         item.setCoverUrl(posterPath != null ? "https://image.tmdb.org/t/p/w500" + posterPath : null);
 
-        Source source = new Source();
-        source.setExternalId(id.toString());
-        source.setMediaItem(item);
-        source.setSourceType(SourceType.TMDB);
-        item.getSources().add(source);
+        item.setSourceType(SourceType.TMDB);
+        item.setExternalId(id.toString());
         return item;
     }
 

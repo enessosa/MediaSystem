@@ -2,7 +2,6 @@ package de.mediasystem.backend.provider.openlibrary;
 
 import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
-import de.mediasystem.backend.model.Source;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.provider.Provider;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -79,11 +78,8 @@ public class OpenLibraryProvider implements Provider {
         item.setCoverUrl(detail.covers() != null && !detail.covers().isEmpty()
                 ? "https://covers.openlibrary.org/b/id/" + detail.covers().getFirst() + "-M.jpg" : null);
 
-        Source source = new Source();
-        source.setExternalId(detail.key());
-        source.setMediaItem(item);
-        source.setSourceType(SourceType.OPENLIBRARY);
-        item.getSources().add(source);
+        item.setSourceType(SourceType.OPENLIBRARY);
+        item.setExternalId(detail.key());
 
         return item;
     }
@@ -128,11 +124,8 @@ public class OpenLibraryProvider implements Provider {
             item.setCoverUrl(doc.coverId() != null
                     ? "https://covers.openlibrary.org/b/id/" + doc.coverId() + "-M.jpg" : null);
 
-            Source source = new Source();
-            source.setExternalId(doc.key());
-            source.setMediaItem(item);
-            source.setSourceType(SourceType.OPENLIBRARY);
-            item.getSources().add(source);
+            item.setSourceType(SourceType.OPENLIBRARY);
+            item.setExternalId(doc.key());
 
             result.add(item);
         }

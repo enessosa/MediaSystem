@@ -2,7 +2,7 @@ import { Button, Heading, Stack } from '@primer/react'
 import { Blankslate } from '@primer/react/experimental'
 import { ListUnorderedIcon } from '@primer/octicons-react'
 import { Link as RouterLink, useNavigate } from 'react-router'
-import { ENTRIES_PATH, type UserEntryResponse } from '../api/media'
+import { ENTRIES_PATH, type UserEntry } from '../api/media'
 import { useAuth } from '../auth/useAuth'
 import EntryRow from '../components/EntryRow'
 import ErrorBanner from '../components/ErrorBanner'
@@ -15,7 +15,7 @@ import styles from './DashboardPage.module.css'
 
 const PREVIEW_SIZE = 5
 
-function newestFirst(a: UserEntryResponse, b: UserEntryResponse): number {
+function newestFirst(a: UserEntry, b: UserEntry): number {
   return b.addedAt.localeCompare(a.addedAt)
 }
 
@@ -23,7 +23,7 @@ function DashboardPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const { t } = useI18n()
-  const { data: entries, error, isLoading, reload } = useApi<UserEntryResponse[]>(ENTRIES_PATH)
+  const { data: entries, error, isLoading, reload } = useApi<UserEntry[]>(ENTRIES_PATH)
 
   const recent = entries ? [...entries].sort(newestFirst).slice(0, PREVIEW_SIZE) : []
 

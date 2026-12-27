@@ -7,7 +7,9 @@ export type SourceType = 'ANILIST' | 'TMDB' | 'OPENLIBRARY' | 'RAWG' | 'MANUAL'
 export const MEDIA_TYPES: MediaType[] = ['ANIME', 'MANGA', 'SERIES', 'MOVIE', 'BOOK', 'GAME']
 export const STATUSES: Status[] = ['WATCHING', 'PLANNED', 'COMPLETED', 'DROPPED']
 
-export interface MediaSearchResult {
+export interface MediaItem {
+  /** null, solange das Medium nicht gespeichert ist (Suchergebnisse, Details vom Provider). */
+  id: number | null
   title: string
   description: string | null
   releaseYear: number | null
@@ -15,25 +17,17 @@ export interface MediaSearchResult {
   creator: string | null
   coverUrl: string | null
   sourceType: SourceType
+  /** null bei selbst angelegten Medien (MANUAL). */
   externalId: string | null
 }
 
-export interface UserEntryResponse {
+export interface UserEntry {
   id: number
   status: Status
   rating: number | null
   note: string | null
   addedAt: string
-  mediaItemid: number
-  title: string
-  description: string | null
-  releaseYear: number | null
-  mediaType: MediaType
-  creator: string | null
-  coverUrl: string | null
-  sourceType: SourceType
-  /** null bei selbst angelegten Einträgen (MANUAL). */
-  externalId: string | null
+  mediaItem: MediaItem
 }
 
 /**
@@ -42,14 +36,6 @@ export interface UserEntryResponse {
  */
 export function mediaKey(sourceType: SourceType, externalId: string, mediaType: MediaType): string {
   return `${sourceType}:${mediaType}:${externalId}`
-}
-
-export type AddToListRequest = MediaSearchResult
-
-export interface UpdateUserEntryRequest {
-  status: Status
-  rating: number | null
-  note: string | null
 }
 
 export function searchPath(query: string, mediaTypes: MediaType[]): string {
@@ -69,17 +55,18 @@ export const AVAILABLE_TYPES_PATH = '/media/available-types'
 
 export const ENTRIES_PATH = '/media/entries'
 
-export function addToList(request: AddToListRequest): Promise<UserEntryResponse> {
-  return apiFetch<UserEntryResponse>(ENTRIES_PATH, {
+export function addToList(item: Omit<MediaItem, 'id'>): Promise<UserEntry> {
+  return apiFetch<UserEntry>(ENTRIES_PATH, {
     method: 'POST',
-    body: JSON.stringify(request),
+    body: JSON.stringify(item),
   })
 }
 
-export function updateEntry(id: number, request: UpdateUserEntryRequest): Promise<UserEntryResponse> {
-  return apiFetch<UserEntryResponse>(`${ENTRIES_PATH}/${id}`, {
+/** Nur Status, Bewertung und Notiz lassen sich ändern, alles andere ignoriert das Backend. */
+export function updateEntry(id: number, changes: Pick<UserEntry, 'status' | 'rating' | 'note'>): Promise<UserEntry> {
+  return apiFetch<UserEntry>(`${ENTRIES_PATH}/${id}`, {
     method: 'PUT',
-    body: JSON.stringify(request),
+    body: JSON.stringify(changes),
   })
 }
 

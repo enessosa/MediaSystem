@@ -6,6 +6,7 @@ const longText = 'A fairly long description that spans several lines to see how 
 
 function item(i: number) {
   return {
+    id: null,
     title: i === 0 ? 'Frieren: Beyond Journey’s End – The Extraordinarily Long Subtitle Edition' : `Title ${i}`,
     description: longText,
     releaseYear: 2023,
@@ -18,13 +19,12 @@ function item(i: number) {
 }
 
 const entries = Array.from({ length: 6 }, (_, i) => ({
-  ...item(i),
   id: i + 1,
   status: (['WATCHING', 'PLANNED', 'COMPLETED', 'DROPPED'] as const)[i % 4],
   rating: i % 2 ? 8 : null,
   note: i % 2 ? longText : null,
   addedAt: `2026-11-0${i + 1}T10:00:00Z`,
-  mediaItemid: i + 1,
+  mediaItem: { ...item(i), id: i + 1 },
 }))
 
 // Medien 1 → 3 mit Pfeil, Medium 5 ohne Pfeil, eine Notiz gestrichelt an Medium 1.
@@ -67,7 +67,14 @@ export async function mockApi(page: Page, { loggedIn = true } = {}) {
       // Neuer Eintrag landet wie im Backend als "geplant" in der Liste.
       const body = request.postDataJSON() as object
       return route.fulfill({
-        json: { ...body, id: 99, status: 'PLANNED', rating: null, note: null, addedAt: '2026-12-13T10:00:00Z', mediaItemid: 99 },
+        json: {
+          id: 99,
+          status: 'PLANNED',
+          rating: null,
+          note: null,
+          addedAt: '2026-12-13T10:00:00Z',
+          mediaItem: { ...body, id: 99 },
+        },
       })
     }
     const body = responses[new URL(route.request().url()).pathname]

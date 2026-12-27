@@ -1,13 +1,13 @@
 import { Banner, Dialog, FormControl, Select, Stack, Textarea } from '@primer/react'
 import { useState } from 'react'
 import { describeError } from '../api/client'
-import { STATUSES, updateEntry, type Status, type UserEntryResponse } from '../api/media'
+import { STATUSES, updateEntry, type Status, type UserEntry } from '../api/media'
 import { useI18n } from '../i18n/useI18n'
 
 interface EntryEditDialogProps {
-  entry: UserEntryResponse
+  entry: UserEntry
   onClose: () => void
-  onSaved: (entry: UserEntryResponse) => void
+  onSaved: (entry: UserEntry) => void
 }
 
 const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -35,7 +35,7 @@ function EntryEditDialog({ entry, onClose, onSaved }: EntryEditDialogProps) {
   return (
     <Dialog
       title={t.entryEdit.title}
-      subtitle={entry.title}
+      subtitle={entry.mediaItem.title}
       onClose={onClose}
       footerButtons={[
         { content: t.common.cancel, onClick: onClose },

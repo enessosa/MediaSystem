@@ -1,55 +1,55 @@
 package de.mediasystem.backend.model;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.HashSet;
-import java.util.Set;
-
-@Entity
-@Table(name = "media_item")
+/**
+ * Ein Medium, so wie die API es empfängt und ausgibt und wie Provider und Services damit arbeiten.
+ * Gespeichert wird es als {@link MediaItemEntity}.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
 public class MediaItem {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    /** Eigene ID; {@code null}, solange das Medium nicht gespeichert ist (z.B. bei Suchtreffern). */
     private Long id;
 
-    @Column(nullable = false, length = 500)
+    @NotBlank
     private String title;
 
-    @Column(columnDefinition = "text")
     private String description;
 
-    @Column(name = "release_year")
     private Integer releaseYear;
+
+    @NotNull
+    private MediaType mediaType;
 
     private String creator;
 
-    @Column(name = "cover_url", length = 1000)
     private String coverUrl;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "media_type", nullable = false, length = 20)
-    private MediaType mediaType;
+    @NotNull
+    private SourceType sourceType;
 
-    @OneToMany(mappedBy = "mediaItem", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<Source> sources = new HashSet<>();
+    /** ID beim Provider; fehlt nur bei selbst angelegten Medien (MANUAL). */
+    private String externalId;
 
-    /** Ausgehende Beziehungen (dieses Item als Quelle des Franchise-Graphen). */
-    @OneToMany(mappedBy = "sourceItem", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<MediaItemRelation> relations = new HashSet<>();
+    /**
+     * externalId ist nur für SourceType.MANUAL optional (kein externes Original zum Referenzieren) -
+     * bei jedem anderen SourceType muss es vorhanden sein, sonst könnte weder dedupliziert noch später
+     * per fetchById nachgeschlagen werden. Spiegelt den DB-Constraint chk_external_id_present.
+     * @return true, wenn die Kombination aus sourceType und externalId gültig ist
+     */
+    @JsonIgnore
+    @AssertTrue(message = "externalId darf nur bei SourceType.MANUAL fehlen")
+    public boolean isExternalIdPresentUnlessManual() {
+        return sourceType == null || sourceType == SourceType.MANUAL
+                || (externalId != null && !externalId.isBlank());
+    }
 }

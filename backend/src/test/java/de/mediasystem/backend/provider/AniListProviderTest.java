@@ -2,7 +2,6 @@ package de.mediasystem.backend.provider;
 
 import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
-import de.mediasystem.backend.model.Source;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.provider.anilist.AniListProvider;
 import de.mediasystem.backend.provider.anilist.AniListSearchResponse;
@@ -54,10 +53,8 @@ class AniListProviderTest {
         assertThat(item.getCreator()).isEqualTo("Masashi Kishimoto");
         assertThat(item.getCoverUrl()).isEqualTo("https://example.org/cover.jpg");
 
-        assertThat(item.getSources()).hasSize(1);
-        Source source = item.getSources().iterator().next();
-        assertThat(source.getSourceType()).isEqualTo(SourceType.ANILIST);
-        assertThat(source.getExternalId()).isEqualTo("1");
+        assertThat(item.getSourceType()).isEqualTo(SourceType.ANILIST);
+        assertThat(item.getExternalId()).isEqualTo("1");
     }
 
     @Test
@@ -109,10 +106,8 @@ class AniListProviderTest {
         assertThat(item.getCreator()).isEqualTo("Masashi Kishimoto");
         assertThat(item.getCoverUrl()).isEqualTo("https://example.org/cover.jpg");
 
-        assertThat(item.getSources()).hasSize(1);
-        Source source = item.getSources().iterator().next();
-        assertThat(source.getSourceType()).isEqualTo(SourceType.ANILIST);
-        assertThat(source.getExternalId()).isEqualTo("1");
+        assertThat(item.getSourceType()).isEqualTo(SourceType.ANILIST);
+        assertThat(item.getExternalId()).isEqualTo("1");
     }
 
     @Test

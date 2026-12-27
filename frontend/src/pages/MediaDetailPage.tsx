@@ -7,9 +7,9 @@ import {
   ENTRIES_PATH,
   mediaDetailPath,
   mediaKey,
-  type MediaSearchResult,
+  type MediaItem,
   type SourceType,
-  type UserEntryResponse,
+  type UserEntry,
 } from '../api/media'
 import AddToListButton from '../components/AddToListButton'
 import EntryEditDialog from '../components/EntryEditDialog'
@@ -66,7 +66,7 @@ function DetailView({ title, meta, coverUrl, description, source, children }: De
 
 function ExternalMediaDetail({ sourceType, externalId }: { sourceType: string; externalId: string }) {
   const [searchParams] = useSearchParams()
-  const { data: item, error, isLoading, reload } = useApi<MediaSearchResult>(
+  const { data: item, error, isLoading, reload } = useApi<MediaItem>(
     mediaDetailPath(sourceType, externalId, searchParams.get('mediaType')),
   )
   const listed = useListedEntries()
@@ -92,7 +92,7 @@ function ExternalMediaDetail({ sourceType, externalId }: { sourceType: string; e
 }
 
 function EntryDetail({ entryId }: { entryId: number }) {
-  const { data: entries, error, isLoading, reload } = useApi<UserEntryResponse[]>(ENTRIES_PATH)
+  const { data: entries, error, isLoading, reload } = useApi<UserEntry[]>(ENTRIES_PATH)
   const [isEditing, setIsEditing] = useState(false)
   const [actionError, setActionError] = useState<unknown>(null)
   const confirm = useConfirm()
@@ -105,10 +105,10 @@ function EntryDetail({ entryId }: { entryId: number }) {
   const entry = entries?.find((e) => e.id === entryId)
   if (!entry) return <NotFoundPage />
 
-  async function handleDelete(target: UserEntryResponse) {
+  async function handleDelete(target: UserEntry) {
     const confirmed = await confirm({
       title: t.media.removeTitle,
-      content: t.media.removeContent(target.title),
+      content: t.media.removeContent(target.mediaItem.title),
       confirmButtonContent: t.common.remove,
       confirmButtonType: 'danger',
       cancelButtonContent: t.common.cancel,
@@ -124,11 +124,11 @@ function EntryDetail({ entryId }: { entryId: number }) {
 
   return (
     <DetailView
-      title={entry.title}
-      meta={mediaMeta(entry, t)}
-      coverUrl={entry.coverUrl}
-      description={entry.description}
-      source={entry.sourceType}
+      title={entry.mediaItem.title}
+      meta={mediaMeta(entry.mediaItem, t)}
+      coverUrl={entry.mediaItem.coverUrl}
+      description={entry.mediaItem.description}
+      source={entry.mediaItem.sourceType}
     >
       {actionError !== null && <ErrorBanner error={actionError} />}
       <div className={styles.entryBox}>

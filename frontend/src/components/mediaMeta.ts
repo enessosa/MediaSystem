@@ -1,4 +1,4 @@
-import type { MediaSearchResult, MediaType } from '../api/media'
+import type { MediaItem, MediaType } from '../api/media'
 import type { Translations } from '../i18n/translations'
 
 interface MetaSource {
@@ -11,7 +11,7 @@ export function mediaMeta({ mediaType, releaseYear, creator }: MetaSource, t: Tr
   return [t.mediaTypes[mediaType], releaseYear, creator].filter(Boolean).join(' · ')
 }
 
-export function externalDetailUrl(item: MediaSearchResult): string | null {
+export function externalDetailUrl(item: MediaItem): string | null {
   if (!item.externalId) return null
   return `/media/${item.sourceType}/${encodeURIComponent(item.externalId)}?mediaType=${item.mediaType}`
 }

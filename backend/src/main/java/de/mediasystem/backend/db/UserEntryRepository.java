@@ -1,14 +1,23 @@
 package de.mediasystem.backend.db;
 
-import de.mediasystem.backend.model.UserEntry;
+import de.mediasystem.backend.model.UserEntryEntity;
 import lombok.NonNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
-public interface UserEntryRepository extends JpaRepository<@NonNull UserEntry, @NonNull Long> {
+public interface UserEntryRepository extends JpaRepository<@NonNull UserEntryEntity, @NonNull Long> {
 
-    List<UserEntry> findByUserId(Long userId);
+    List<UserEntryEntity> findByUserId(Long userId);
+
+    /**
+     * Eintrag eines bestimmten Nutzers. Einträge anderer Nutzer gelten als nicht vorhanden.
+     * @param id der Eintrag
+     * @param userId der Besitzer
+     * @return der Eintrag, falls er existiert und dem Nutzer gehört
+     */
+    Optional<UserEntryEntity> findByIdAndUserId(Long id, Long userId);
 
     /**
      * Duplikat-Prüfung Ebene 2: existiert für diesen Nutzer bereits ein Eintrag zu diesem Medium?

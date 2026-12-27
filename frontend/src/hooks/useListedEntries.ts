@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ENTRIES_PATH, mediaKey, type UserEntryResponse } from '../api/media'
+import { ENTRIES_PATH, mediaKey, type UserEntry } from '../api/media'
 import { useApi } from './useApi'
 
 /**
@@ -7,12 +7,14 @@ import { useApi } from './useApi'
  * Selbst angelegte Einträge (ohne externalId) können nie einem Suchergebnis entsprechen und fehlen deshalb.
  */
 export function useListedEntries(): Map<string, number> {
-  const { data: entries } = useApi<UserEntryResponse[]>(ENTRIES_PATH)
+  const { data: entries } = useApi<UserEntry[]>(ENTRIES_PATH)
 
   return useMemo(() => {
     const listed = new Map<string, number>()
-    for (const entry of entries ?? []) {
-      if (entry.externalId !== null) listed.set(mediaKey(entry.sourceType, entry.externalId, entry.mediaType), entry.id)
+    for (const { id, mediaItem } of entries ?? []) {
+      if (mediaItem.externalId !== null) {
+        listed.set(mediaKey(mediaItem.sourceType, mediaItem.externalId, mediaItem.mediaType), id)
+      }
     }
     return listed
   }, [entries])

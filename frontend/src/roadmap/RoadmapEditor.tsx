@@ -33,7 +33,7 @@ import '@xyflow/react/dist/style.css'
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { apiFetch, ApiError } from '../api/client'
-import { addToList, ENTRIES_PATH, mediaKey, type MediaSearchResult, type UserEntryResponse } from '../api/media'
+import { addToList, ENTRIES_PATH, mediaKey, type MediaItem, type UserEntry } from '../api/media'
 import { saveRoadmap, type RoadmapDocument, type RoadmapScope } from '../api/roadmaps'
 import { useI18n } from '../i18n/useI18n'
 import MediaNode from './MediaNode'
@@ -108,7 +108,7 @@ interface RoadmapEditorProps {
   scope: RoadmapScope
   initial: Partial<RoadmapDocument>
   /** Einträge, die auf diese Roadmap dürfen (bei Kategorien nur der passende Typ). */
-  entries: UserEntryResponse[]
+  entries: UserEntry[]
 }
 
 function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
@@ -267,7 +267,7 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
   // ---------- Hinzufügen ----------
 
   // Über die Suche neu angelegte Einträge, bis die Liste das nächste Mal geladen wird.
-  const [createdEntries, setCreatedEntries] = useState<UserEntryResponse[]>([])
+  const [createdEntries, setCreatedEntries] = useState<UserEntry[]>([])
   const allEntries = useMemo(
     () => [...entries, ...createdEntries.filter((c) => !entries.some((e) => e.id === c.id))],
     [createdEntries, entries],
@@ -296,7 +296,7 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
   }, [])
 
   const addEntry = useCallback(
-    (entry: UserEntryResponse, dropPosition?: { x: number; y: number }) => {
+    (entry: UserEntry, dropPosition?: { x: number; y: number }) => {
       if (placedEntries.has(entry.id)) return
       const id = newId('m')
       update((s) => {
@@ -329,7 +329,12 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
           type: 'media',
           position,
           selected: true,
-          data: { entryId: entry.id, title: entry.title, coverUrl: entry.coverUrl, mediaType: entry.mediaType },
+          data: {
+            entryId: entry.id,
+            title: entry.mediaItem.title,
+            coverUrl: entry.mediaItem.coverUrl,
+            mediaType: entry.mediaItem.mediaType,
+          },
         }
         return {
           nodes: [...s.nodes.map((n) => (n.selected ? { ...n, selected: false } : n)), node],
@@ -398,11 +403,12 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
    * Neues Medium aus der Suche: erst als "geplant" in die eigene Liste (falls noch nicht drin),
    * dann auf die Roadmap. So erscheint alles auf der Roadmap automatisch auch in der Liste.
    */
-  async function addSearchResult(item: MediaSearchResult, dropPosition?: { x: number; y: number }) {
-    const isSameMedia = (e: UserEntryResponse) =>
-      e.externalId !== null &&
+  async function addSearchResult(item: MediaItem, dropPosition?: { x: number; y: number }) {
+    const isSameMedia = ({ mediaItem }: UserEntry) =>
+      mediaItem.externalId !== null &&
       item.externalId !== null &&
-      mediaKey(e.sourceType, e.externalId, e.mediaType) === mediaKey(item.sourceType, item.externalId, item.mediaType)
+      mediaKey(mediaItem.sourceType, mediaItem.externalId, mediaItem.mediaType) ===
+        mediaKey(item.sourceType, item.externalId, item.mediaType)
     const known = allEntries.find(isSameMedia)
     let entry = known
     if (!entry) {
@@ -411,7 +417,7 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
       } catch (err) {
         // Schon in der Liste (z. B. in einem anderen Tab hinzugefügt): vorhandenen Eintrag nehmen.
         if (!(err instanceof ApiError && err.status === 409) || !item.externalId) throw err
-        const fresh = await apiFetch<UserEntryResponse[]>(ENTRIES_PATH)
+        const fresh = await apiFetch<UserEntry[]>(ENTRIES_PATH)
         entry = fresh.find(isSameMedia)
         if (!entry) throw err
       }
@@ -440,7 +446,7 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
     const searchPayload = event.dataTransfer.getData(SEARCH_DRAG_TYPE)
     if (searchPayload) {
       event.preventDefault()
-      addSearchResult(JSON.parse(searchPayload) as MediaSearchResult, position).catch(() => setDropFailed(true))
+      addSearchResult(JSON.parse(searchPayload) as MediaItem, position).catch(() => setDropFailed(true))
       return
     }
     const entry = entriesById.get(Number(event.dataTransfer.getData(ENTRY_DRAG_TYPE)))
@@ -640,7 +646,7 @@ function RoadmapEditor({ scope, initial, entries }: RoadmapEditorProps) {
           <MediaPicker
             entries={allEntries}
             placed={placedEntries}
-            appendAfter={appendTarget ? (entriesById.get(appendTarget.data.entryId)?.title ?? appendTarget.data.title) : null}
+            appendAfter={appendTarget ? (entriesById.get(appendTarget.data.entryId)?.mediaItem.title ?? appendTarget.data.title) : null}
             mediaType={scope === 'ALL' ? null : scope}
             onAddEntry={(entry) => {
               addEntry(entry)

@@ -2,7 +2,7 @@ import { SegmentedControl, Stack } from '@primer/react'
 import { ReactFlowProvider } from '@xyflow/react'
 import { useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { ENTRIES_PATH, MEDIA_TYPES, type UserEntryResponse } from '../api/media'
+import { ENTRIES_PATH, MEDIA_TYPES, type UserEntry } from '../api/media'
 import { roadmapPath, type RoadmapDocument, type RoadmapScope } from '../api/roadmaps'
 import ErrorBanner from '../components/ErrorBanner'
 import Loading from '../components/Loading'
@@ -20,14 +20,14 @@ function RoadmapPage() {
   const { t } = useI18n()
   const scope = SCOPES.find((s) => s.toLowerCase() === scopeParam?.toLowerCase()) ?? 'ALL'
 
-  const entriesState = useApi<UserEntryResponse[]>(ENTRIES_PATH)
+  const entriesState = useApi<UserEntry[]>(ENTRIES_PATH)
   const roadmapState = useApi<Partial<RoadmapDocument>>(roadmapPath(scope))
   const error = entriesState.error ?? roadmapState.error
   const entries = entriesState.data
   const roadmap = roadmapState.data
   // Stabil halten, sonst rendert der Canvas bei jedem Render alle Karten neu.
   const scopedEntries = useMemo(
-    () => (entries && scope !== 'ALL' ? entries.filter((e) => e.mediaType === scope) : entries),
+    () => (entries && scope !== 'ALL' ? entries.filter((e) => e.mediaItem.mediaType === scope) : entries),
     [entries, scope],
   )
 

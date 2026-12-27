@@ -1,10 +1,10 @@
 package de.mediasystem.backend.service;
 
-import de.mediasystem.backend.api.dto.AddToListRequest;
-import de.mediasystem.backend.api.dto.UserEntryResponse;
 import de.mediasystem.backend.db.UserRepository;
+import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
 import de.mediasystem.backend.model.SourceType;
+import de.mediasystem.backend.model.UserEntry;
 import de.mediasystem.backend.model.roles.User;
 import de.mediasystem.backend.service.exception.AlreadyInListException;
 import org.junit.jupiter.api.Test;
@@ -33,15 +33,15 @@ class MediaServiceTmdbTest {
         Long firstUser = createUser("tmdbtest1");
         Long secondUser = createUser("tmdbtest2");
 
-        UserEntryResponse series = mediaService.addToUserList(request("Die Serie", MediaType.SERIES), firstUser);
-        UserEntryResponse movie = mediaService.addToUserList(request("Der Film", MediaType.MOVIE), firstUser);
-        UserEntryResponse sameMovie = mediaService.addToUserList(request("Der Film", MediaType.MOVIE), secondUser);
+        UserEntry series = mediaService.addToUserList(tmdbItem("Die Serie", MediaType.SERIES), firstUser);
+        UserEntry movie = mediaService.addToUserList(tmdbItem("Der Film", MediaType.MOVIE), firstUser);
+        UserEntry sameMovie = mediaService.addToUserList(tmdbItem("Der Film", MediaType.MOVIE), secondUser);
 
-        assertThat(series.title()).isEqualTo("Die Serie");
-        assertThat(movie.title()).isEqualTo("Der Film");
-        assertThat(movie.mediaItemid()).isNotEqualTo(series.mediaItemid());
-        assertThat(sameMovie.mediaItemid()).isEqualTo(movie.mediaItemid());
-        assertThatThrownBy(() -> mediaService.addToUserList(request("Der Film", MediaType.MOVIE), firstUser))
+        assertThat(series.getMediaItem().getTitle()).isEqualTo("Die Serie");
+        assertThat(movie.getMediaItem().getTitle()).isEqualTo("Der Film");
+        assertThat(movie.getMediaItem().getId()).isNotEqualTo(series.getMediaItem().getId());
+        assertThat(sameMovie.getMediaItem().getId()).isEqualTo(movie.getMediaItem().getId());
+        assertThatThrownBy(() -> mediaService.addToUserList(tmdbItem("Der Film", MediaType.MOVIE), firstUser))
                 .isInstanceOf(AlreadyInListException.class);
     }
 
@@ -52,7 +52,12 @@ class MediaServiceTmdbTest {
         return userRepository.saveAndFlush(user).getId();
     }
 
-    private AddToListRequest request(String title, MediaType mediaType) {
-        return new AddToListRequest(title, null, null, mediaType, null, null, SourceType.TMDB, TMDB_ID);
+    private MediaItem tmdbItem(String title, MediaType mediaType) {
+        MediaItem item = new MediaItem();
+        item.setTitle(title);
+        item.setMediaType(mediaType);
+        item.setSourceType(SourceType.TMDB);
+        item.setExternalId(TMDB_ID);
+        return item;
     }
 }
