@@ -1,0 +1,89 @@
+@startuml account-persistence-class
+title Persistence – Accounts, Codeword and Roadmaps
+hide empty members
+
+package "resources" {
+  class Codeword <<resource>>
+  class User <<resource>>
+}
+
+package db {
+  class CodewordStore <<@Transactional>> {
+    +find(): Optional<Codeword>
+    +save(Codeword)
+    +delete()
+  }
+  class UserStore <<@Transactional>> {
+    -passwordEncoder: PasswordEncoder
+    +count(): long
+    +countAdmins(): long
+    +existsByUsername(String): boolean
+    +findByUsername(String): Optional<User>
+    +findUserDetails(String): Optional<UserDetails>
+    +create(String, String, boolean): User
+    +passwordMatches(Long, String): boolean
+    +changePassword(Long, String)
+    +delete(Long)
+  }
+  class RoadmapStore <<@Transactional>> {
+    +findContent(String, RoadmapScope): Optional<String>
+    +saveContent(String, RoadmapScope, String)
+  }
+  interface AppSettingRepository
+  interface UserRepository {
+    +findByUsername(String)
+    +existsByUsername(String)
+    +countAdmins()
+  }
+  interface RoadmapRepository {
+    +findByUserIdAndScope(Long, RoadmapScope)
+  }
+}
+
+package "entities" {
+  class AppSettingEntity <<entity>> {
+    key: String
+    value: String
+    updatedAt: Instant
+  }
+  class UserEntity <<entity>> {
+    id: Long
+    username: String
+    passwordHash: String
+    createdAt: Instant
+  }
+  class AdminEntity <<entity>>
+  class RoadmapEntity <<entity>> {
+    id: Long
+    scope: RoadmapScope
+    {field} content: String (JSON)
+    updatedAt: Instant
+  }
+}
+
+Codeword <.down. CodewordStore
+User <.down. UserStore
+
+CodewordStore -down-> AppSettingRepository
+UserStore -down-> UserRepository
+RoadmapStore -down-> UserRepository
+RoadmapStore -down-> RoadmapRepository
+AppSettingRepository -[hidden]right- UserRepository
+UserRepository -[hidden]right- RoadmapRepository
+AppSettingEntity -[hidden]right- UserEntity
+
+AppSettingRepository .down.> AppSettingEntity
+UserRepository .down.> UserEntity
+RoadmapRepository .down.> RoadmapEntity
+
+UserEntity <|-down- AdminEntity
+UserEntity "1" <-right- "*" RoadmapEntity
+
+legend bottom left
+  UserStore converts UserEntity to User. AdminEntity becomes User.admin = true.
+  The password hash never reaches a resource: UserStore hashes and compares it,
+  only findUserDetails hands it to Spring Security for the login.
+  CodewordStore keeps the codeword as the app_setting row "signup_codeword".
+  RoadmapStore takes and returns the JSON document as a String, RoadmapEntity stays inside.
+endlegend
+@enduml
