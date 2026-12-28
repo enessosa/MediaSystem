@@ -20,21 +20,24 @@ It is meant to be run locally or privately for yourself and a few friends – th
 
 ## Features
 
-![Features: search across providers, personal list, roadmap, detail pages, accounts, signup cap, admin, works on phones](docs/images/features.svg)
-
-<details>
-<summary>Read the details</summary>
-
-- **Search across providers** – AniList (anime, manga), TMDB (series, movies), RAWG (games) and OpenLibrary (books), optionally filtered by media type. Results already on your list are marked as such.
-- **Personal list** – status (planned / in progress / completed / dropped), rating 1–10 and notes per entry; filter by status and type, sort by date or rating.
-- **Detail pages** for search results and your own entries, plus manually created entries for things no provider knows.
-- **Accounts** – registration, login via server-side session, change password, delete account (including your whole list).
-- **Signup cap** – the first 10 users can register freely; after that an invite codeword is required, if the admin has set one.
-- **Admin** – the first registered user becomes admin and can view, change or remove the codeword in the account settings.
-- **Roadmap** – a canvas like in Obsidian to plan in which order you consume your media: cover cards connected by arrows, notes pinned with dashed lines. One overview roadmap plus an independent one per media type.
-- **Works on phones** – the web UI adapts to narrow screens (from 320px wide) without changing the desktop layout.
-
-</details>
+<table>
+  <tr>
+    <td width="50%" valign="top"><b>Search across providers</b><br>AniList (anime, manga), TMDB (series, movies), RAWG (games) and OpenLibrary (books) in one search, optionally filtered by media type. Results already on your list are marked.</td>
+    <td width="50%" valign="top"><b>Personal list</b><br>Status (planned / in progress / completed / dropped), a rating from 1 to 10 and notes per entry. Filter by status and type, sort by date or rating.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>Roadmap</b><br>A canvas like in Obsidian to plan in which order you consume your media: cover cards connected by arrows, notes pinned with dashed lines. One overview roadmap plus an independent one per media type.</td>
+    <td width="50%" valign="top"><b>Detail pages</b><br>For search results and your own entries. Things no provider knows can be added by hand.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>Accounts</b><br>Registration, login via server-side session, change password, delete account (including your whole list).</td>
+    <td width="50%" valign="top"><b>Signup cap</b><br>The first 10 users can register freely. After that an invite codeword is required, if the admin has set one.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>Admin</b><br>The first registered user becomes admin and can view, change or remove the codeword in the account settings.</td>
+    <td width="50%" valign="top"><b>Works on phones</b><br>The web UI adapts to narrow screens (from 320px wide) without changing the desktop layout.</td>
+  </tr>
+</table>
 
 ## Tech Stack
 
@@ -107,22 +110,22 @@ External API integrations sit behind a `Provider` interface, so the service laye
 
 ### Architecture decisions
 
-The decisions that matter are recorded as [ADRs](Documentation/ADRs), with the alternatives and the trade-offs. Click a card to read the full record.
+The decisions that matter are recorded as [ADRs](Documentation/ADRs), with the alternatives and the trade-offs.
 
-<p>
-  <a href="Documentation/ADRs/ADR-001.md"><img src="docs/images/adr/adr-001.svg" width="49%" alt="ADR-001: CI from day one"></a>
-  <a href="Documentation/ADRs/ADR-002.md"><img src="docs/images/adr/adr-002.svg" width="49%" alt="ADR-002: Layers and interfaces"></a>
-  <a href="Documentation/ADRs/ADR-003.md"><img src="docs/images/adr/adr-003.svg" width="49%" alt="ADR-003: Postgres"></a>
-  <a href="Documentation/ADRs/ADR-004.md"><img src="docs/images/adr/adr-004.svg" width="49%" alt="ADR-004: Flyway for migrations"></a>
-  <a href="Documentation/ADRs/ADR-005.md"><img src="docs/images/adr/adr-005.svg" width="49%" alt="ADR-005: Sessions first, JWT later"></a>
-  <a href="Documentation/ADRs/ADR-006.md"><img src="docs/images/adr/adr-006.svg" width="49%" alt="ADR-006: Primer React for the UI"></a>
-  <a href="Documentation/ADRs/ADR-007.md"><img src="docs/images/adr/adr-007.svg" width="49%" alt="ADR-007: No public hosting"></a>
-  <a href="Documentation/ADRs/ADR-008.md"><img src="docs/images/adr/adr-008.svg" width="49%" alt="ADR-008: First user becomes admin"></a>
-  <a href="Documentation/ADRs/ADR-009.md"><img src="docs/images/adr/adr-009.svg" width="49%" alt="ADR-009: nginx as reverse proxy"></a>
-  <a href="Documentation/ADRs/ADR-010.md"><img src="docs/images/adr/adr-010.svg" width="49%" alt="ADR-010: Prebuilt images"></a>
-  <a href="Documentation/ADRs/ADR-011.md"><img src="docs/images/adr/adr-011.svg" width="49%" alt="ADR-011: Accounts without email"></a>
-  <a href="Documentation/ADRs/ADR-012.md"><img src="docs/images/adr/adr-012.svg" width="49%" alt="ADR-012: Sessions stay, no JWT"></a>
-</p>
+| | Decision | In short |
+|---|---|---|
+| 001 | [CI from day one](Documentation/ADRs/ADR-001.md) | GitHub Actions runs the tests, so faulty code does not reach main by mistake. |
+| 002 | [Layers and interfaces](Documentation/ADRs/ADR-002.md) | A new or removed provider never touches the service layer. |
+| 003 | [Postgres](Documentation/ADRs/ADR-003.md) | Strict constraints that fit the domain model, and well documented for Spring Boot. |
+| 004 | [Flyway for migrations](Documentation/ADRs/ADR-004.md) | Plain SQL that is easy to write and review, with almost no configuration. |
+| 005 | [Sessions first, JWT later](Documentation/ADRs/ADR-005.md) | Working auth early on. The move to JWT was dropped later, see ADR-012. |
+| 006 | [Primer React for the UI](Documentation/ADRs/ADR-006.md) | Accessible components in GitHub's look, so the focus stays on learning React. |
+| 007 | [No public hosting](Documentation/ADRs/ADR-007.md) | Local or private only. Legal duties and upkeep don't pay off for a learning project. |
+| 008 | [First user becomes admin](Documentation/ADRs/ADR-008.md) | Registration stays open as long as the admin has not set a codeword. |
+| 009 | [nginx as reverse proxy](Documentation/ADRs/ADR-009.md) | Frontend and API share one origin, so CORS is no longer needed. |
+| 010 | [Prebuilt images](Documentation/ADRs/ADR-010.md) | Servers pull finished images from GitHub instead of building the source code. |
+| 011 | [Accounts without email](Documentation/ADRs/ADR-011.md) | The address was stored but never used, so it was removed. |
+| 012 | [Sessions stay, no JWT](Documentation/ADRs/ADR-012.md) | One private backend gains nothing from tokens, and ending a session works immediately. |
 
 ### Current diagrams
 
@@ -155,11 +158,6 @@ The system has changed in some places since then, so the code is the source of t
 
 ### Technical
 
-![Technical lessons: Spring Security, JPA and Hibernate, designing for change, external APIs, schema migrations, React and TypeScript, testing](docs/images/learned-technical.svg)
-
-<details>
-<summary>Read the details</summary>
-
 - **Spring Security beyond the defaults:** server-side sessions, how a session cookie turns back into an `Authentication` on every request, cookie-based CSRF protection for a single-page app, CORS with credentials, and role-based authorization with a second layer (`@PreAuthorize`) as defense in depth.
 - **JPA/Hibernate pitfalls:** lazy loading and `LazyInitializationException`, why service methods need `@Transactional`, single-table inheritance (`Admin extends User`), and why entities should never be returned directly (DTOs instead of leaking `passwordHash`).
 - **Designing for change:** the provider pattern behind an interface made adding a fourth external API (RAWG) a matter of one new class, without touching the service layer.
@@ -168,14 +166,7 @@ The system has changed in some places since then, so the code is the source of t
 - **React and TypeScript from zero:** components, state, hooks, context, routing, and connecting a frontend to a real backend.
 - **Testing:** unit tests with Mockito (including surprises like mocks not running an interface's `default` methods), security tests with MockMvc, and a CI pipeline that runs them on every push.
 
-</details>
-
 ### Beyond the code
-
-![Lessons beyond the code: iteration, writing decisions down, the price of decisions, running software, managing scope, using AI](docs/images/learned-beyond-code.svg)
-
-<details>
-<summary>Read the details</summary>
 
 - **A project is iterative, no matter how much you plan.** I planned a lot up front (use cases, diagrams, ADRs) and it was worth it, but the result still looks different from the plan. Requirements changed, a first frontend was thrown away, and decisions like the signup rule were revised once I actually used the app.
 - **Writing decisions down pays off.** ADRs force you to name the alternatives and the trade-offs. When a decision is revisited later, you know why it was made in the first place.
@@ -183,8 +174,6 @@ The system has changed in some places since then, so the code is the source of t
 - **Building something and running it are two different things.** Hosting publicly would have meant an imprint, GDPR obligations for other people's data, backups and updates. Deciding against it was a real decision, not giving up.
 - **Scope is something you have to manage actively.** There is always one more feature or edge case; knowing what is good enough for now is part of the work.
 - **AI is a tool, not a replacement for understanding.** I used Claude to explain concepts and to write parts of the code. It made me faster, but only where I understood what it produced. The parts I wrote myself are the parts I learned the most from.
-
-</details>
 
 ## Use of AI
 
