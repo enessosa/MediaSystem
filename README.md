@@ -14,16 +14,9 @@ This is primarily a **learning project**. The goal isn't just to ship a feature-
 
 It is meant to be run locally or privately for yourself and a few friends – there is no public instance. My own instance is currently used by 4 people.
 
-| Search | My list |
-|---|---|
-| ![Search](Documentation/Screenshots/search.png) | ![My list](Documentation/Screenshots/my-list.png) |
+![My list with status, rating and filters](Documentation/Screenshots/my-list.png)
 
 ## Features
-
-![Features: search across providers, personal list, roadmap, detail pages, accounts, signup cap, admin, works on phones](docs/images/features.svg)
-
-<details>
-<summary>Read the details</summary>
 
 - **Search across providers** – AniList (anime, manga), TMDB (series, movies), RAWG (games) and OpenLibrary (books), optionally filtered by media type. Results already on your list are marked as such.
 - **Personal list** – status (planned / in progress / completed / dropped), rating 1–10 and notes per entry; filter by status and type, sort by date or rating.
@@ -34,7 +27,7 @@ It is meant to be run locally or privately for yourself and a few friends – th
 - **Roadmap** – a canvas like in Obsidian to plan in which order you consume your media: cover cards connected by arrows, notes pinned with dashed lines. One overview roadmap plus an independent one per media type.
 - **Works on phones** – the web UI adapts to narrow screens (from 320px wide) without changing the desktop layout.
 
-</details>
+![Search across providers, filtered by media type](Documentation/Screenshots/search.png)
 
 ## Tech Stack
 
@@ -107,22 +100,22 @@ External API integrations sit behind a `Provider` interface, so the service laye
 
 ### Architecture decisions
 
-The decisions that matter are recorded as [ADRs](Documentation/ADRs), with the alternatives and the trade-offs. Click a card to read the full record.
+The decisions that matter are recorded as [ADRs](Documentation/ADRs), with the alternatives I considered and the trade-offs.
 
-<p>
-  <a href="Documentation/ADRs/ADR-001.md"><img src="docs/images/adr/adr-001.svg" width="49%" alt="ADR-001: CI from day one"></a>
-  <a href="Documentation/ADRs/ADR-002.md"><img src="docs/images/adr/adr-002.svg" width="49%" alt="ADR-002: Layers and interfaces"></a>
-  <a href="Documentation/ADRs/ADR-003.md"><img src="docs/images/adr/adr-003.svg" width="49%" alt="ADR-003: Postgres"></a>
-  <a href="Documentation/ADRs/ADR-004.md"><img src="docs/images/adr/adr-004.svg" width="49%" alt="ADR-004: Flyway for migrations"></a>
-  <a href="Documentation/ADRs/ADR-005.md"><img src="docs/images/adr/adr-005.svg" width="49%" alt="ADR-005: Sessions first, JWT later"></a>
-  <a href="Documentation/ADRs/ADR-006.md"><img src="docs/images/adr/adr-006.svg" width="49%" alt="ADR-006: Primer React for the UI"></a>
-  <a href="Documentation/ADRs/ADR-007.md"><img src="docs/images/adr/adr-007.svg" width="49%" alt="ADR-007: No public hosting"></a>
-  <a href="Documentation/ADRs/ADR-008.md"><img src="docs/images/adr/adr-008.svg" width="49%" alt="ADR-008: First user becomes admin"></a>
-  <a href="Documentation/ADRs/ADR-009.md"><img src="docs/images/adr/adr-009.svg" width="49%" alt="ADR-009: nginx as reverse proxy"></a>
-  <a href="Documentation/ADRs/ADR-010.md"><img src="docs/images/adr/adr-010.svg" width="49%" alt="ADR-010: Prebuilt images"></a>
-  <a href="Documentation/ADRs/ADR-011.md"><img src="docs/images/adr/adr-011.svg" width="49%" alt="ADR-011: Accounts without email"></a>
-  <a href="Documentation/ADRs/ADR-012.md"><img src="docs/images/adr/adr-012.svg" width="49%" alt="ADR-012: Sessions stay, no JWT"></a>
-</p>
+| | Decision | Why |
+|---|---|---|
+| 001 | [Run CI from day one](Documentation/ADRs/ADR-001.md) | Working alone, it is easy to forget the tests. GitHub Actions doesn't. |
+| 002 | [Layers, with providers and repositories behind interfaces](Documentation/ADRs/ADR-002.md) | A new or removed API never touches the service layer. |
+| 003 | [PostgreSQL as the database](Documentation/ADRs/ADR-003.md) | Stricter constraints than MySQL and native enums, which fit the domain model. |
+| 004 | [Flyway for migrations](Documentation/ADRs/ADR-004.md) | Plain SQL and almost no configuration. The price: no free rollback. |
+| 005 | [Sessions first, JWT later](Documentation/ADRs/ADR-005.md) | Working auth early. The JWT step was later dropped, see 012. |
+| 006 | [Primer React for the UI](Documentation/ADRs/ADR-006.md) | Accessible components and dark mode, so I could focus on learning React. |
+| 007 | [No public hosting](Documentation/ADRs/ADR-007.md) | An imprint, GDPR duties and running costs don't pay off for a learning project. |
+| 008 | [The first user becomes admin](Documentation/ADRs/ADR-008.md) | A new instance works without touching the database by hand. |
+| 009 | [nginx as reverse proxy](Documentation/ADRs/ADR-009.md) | Frontend and API share one origin, so no CORS and only one open port. |
+| 010 | [Prebuilt images on GHCR](Documentation/ADRs/ADR-010.md) | The server needs neither the source code nor build tools. |
+| 011 | [Accounts without email](Documentation/ADRs/ADR-011.md) | The app never sends mail, so it doesn't need to store addresses. |
+| 012 | [Keep sessions, no JWT](Documentation/ADRs/ADR-012.md) | One backend on one origin gains nothing from tokens. |
 
 ### Current diagrams
 
@@ -155,11 +148,6 @@ The system has changed in some places since then, so the code is the source of t
 
 ### Technical
 
-![Technical lessons: Spring Security, JPA and Hibernate, designing for change, external APIs, schema migrations, React and TypeScript, testing](docs/images/learned-technical.svg)
-
-<details>
-<summary>Read the details</summary>
-
 - **Spring Security beyond the defaults:** server-side sessions, how a session cookie turns back into an `Authentication` on every request, cookie-based CSRF protection for a single-page app, CORS with credentials, and role-based authorization with a second layer (`@PreAuthorize`) as defense in depth.
 - **JPA/Hibernate pitfalls:** lazy loading and `LazyInitializationException`, why service methods need `@Transactional`, single-table inheritance (`Admin extends User`), and why entities should never be returned directly (DTOs instead of leaking `passwordHash`).
 - **Designing for change:** the provider pattern behind an interface made adding a fourth external API (RAWG) a matter of one new class, without touching the service layer.
@@ -168,14 +156,7 @@ The system has changed in some places since then, so the code is the source of t
 - **React and TypeScript from zero:** components, state, hooks, context, routing, and connecting a frontend to a real backend.
 - **Testing:** unit tests with Mockito (including surprises like mocks not running an interface's `default` methods), security tests with MockMvc, and a CI pipeline that runs them on every push.
 
-</details>
-
 ### Beyond the code
-
-![Lessons beyond the code: iteration, writing decisions down, the price of decisions, running software, managing scope, using AI](docs/images/learned-beyond-code.svg)
-
-<details>
-<summary>Read the details</summary>
 
 - **A project is iterative, no matter how much you plan.** I planned a lot up front (use cases, diagrams, ADRs) and it was worth it, but the result still looks different from the plan. Requirements changed, a first frontend was thrown away, and decisions like the signup rule were revised once I actually used the app.
 - **Writing decisions down pays off.** ADRs force you to name the alternatives and the trade-offs. When a decision is revisited later, you know why it was made in the first place.
@@ -183,8 +164,6 @@ The system has changed in some places since then, so the code is the source of t
 - **Building something and running it are two different things.** Hosting publicly would have meant an imprint, GDPR obligations for other people's data, backups and updates. Deciding against it was a real decision, not giving up.
 - **Scope is something you have to manage actively.** There is always one more feature or edge case; knowing what is good enough for now is part of the work.
 - **AI is a tool, not a replacement for understanding.** I used Claude to explain concepts and to write parts of the code. It made me faster, but only where I understood what it produced. The parts I wrote myself are the parts I learned the most from.
-
-</details>
 
 ## Use of AI
 
