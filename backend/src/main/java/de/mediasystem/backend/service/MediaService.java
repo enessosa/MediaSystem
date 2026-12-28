@@ -3,10 +3,12 @@ package de.mediasystem.backend.service;
 import de.mediasystem.backend.db.store.MediaStore;
 import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
+import de.mediasystem.backend.model.SearchResult;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.model.Status;
 import de.mediasystem.backend.model.UserEntry;
 import de.mediasystem.backend.provider.Provider;
+import de.mediasystem.backend.service.exception.AllProvidersFailedException;
 import de.mediasystem.backend.service.exception.AlreadyInListException;
 import de.mediasystem.backend.service.exception.MediaNotFoundException;
 import de.mediasystem.backend.service.exception.MediaTypeUnavailableException;
@@ -19,15 +21,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+
 
 @Service
 public class MediaService {
 
     private static final Logger LOG = LoggerFactory.getLogger(MediaService.class);
-
     private final List<Provider> providers;
     private final MediaStore mediaStore;
 
@@ -66,17 +69,21 @@ public class MediaService {
      *                    kann intern mehrere Typen liefern, z.B. AniList Anime *und* Manga in einer Antwort).
      *                    null oder leer heißt: alle Provider anfragen, kein Nachfiltern (bisheriges Verhalten).
      *                    Nicht verfügbare Provider (kein API-Key) werden immer übersprungen.
-     * @return die Treffer aller angefragten Provider
+     * @return die Treffer aller erreichbaren Provider und die Medientypen, deren Provider ausgefallen sind
      * @throws MediaTypeUnavailableException wenn nur nach Typen gefiltert wird, die gerade niemand liefern kann -
      *                    sonst bekäme der Nutzer "keine Treffer" statt des Hinweises, dass die Suche deaktiviert ist
      */
-    public List<MediaItem> searchMedia(String query, List<MediaType> mediaTypes) {
+    public SearchResult searchMedia(String query, List<MediaType> mediaTypes) {
         boolean hasFilter = mediaTypes != null && !mediaTypes.isEmpty();
         if (hasFilter && Collections.disjoint(getAvailableMediaTypes(), mediaTypes)) {
             throw new MediaTypeUnavailableException();
         }
+        
+        List<MediaItem> foundItems = new ArrayList<>();
+        List<Provider> notReachableProviders = new ArrayList<>();
+        Set<MediaType> notAvailableMediaTypes = new HashSet<>();
+        int queried = 0;
 
-        List<MediaItem> results = new ArrayList<>();
         for (Provider provider : providers) {
             if (!provider.isAvailable()) {
                 continue;
@@ -84,13 +91,32 @@ public class MediaService {
             if (hasFilter && Collections.disjoint(provider.supportedMediaTypes(), mediaTypes)) {
                 continue;
             }
-            for (MediaItem item : provider.searchMedia(query)) {
-                if (!hasFilter || mediaTypes.contains(item.getMediaType())) {
-                    results.add(item);
+
+            queried++;
+            
+            try {
+                for (MediaItem item : provider.searchMedia(query)) {
+                    if (!hasFilter || mediaTypes.contains(item.getMediaType())) {
+                        foundItems.add(item);
+                    }
                 }
+            } catch (Exception e) {
+                notReachableProviders.add(provider);
+                notAvailableMediaTypes.addAll(provider.supportedMediaTypes());
+                LOG.warn("Suche bei {} fehlgeschlagen", provider.supportedSourceType(), e);
             }
         }
-        return results;
+
+        if (queried > 0 && notReachableProviders.size() == queried) {
+            throw new AllProvidersFailedException();
+        }
+
+        if (hasFilter) {
+            notAvailableMediaTypes.retainAll(mediaTypes);
+        }
+
+        SearchResult result = new SearchResult(foundItems, notAvailableMediaTypes);
+        return result;
     }
 
     /**

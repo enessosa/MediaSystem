@@ -1,14 +1,21 @@
 package de.mediasystem.backend.provider;
 
 
+import java.net.http.HttpClient;
+import java.time.Duration;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 @Configuration
 public class ProviderConfig {
+
+    private static final int CONNECT_TIMEOUT = 2;
+    private static final int READ_TIMEOUT = 6;
 
     /**
      * Rest Client for AniList.
@@ -18,6 +25,7 @@ public class ProviderConfig {
     public RestClient aniListRestClient() {
         return RestClient.builder()
                 .baseUrl("https://graphql.anilist.co")
+                .requestFactory(requestFactory())
                 .build();
     }
 
@@ -31,6 +39,7 @@ public class ProviderConfig {
         return RestClient.builder()
                 .baseUrl("https://api.themoviedb.org/3")
                 .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + tmdbApiKey)
+                .requestFactory(requestFactory())
                 .build();
     }
 
@@ -42,6 +51,7 @@ public class ProviderConfig {
     public RestClient rawgRestClient() {
         return RestClient.builder()
                 .baseUrl("https://api.rawg.io/api")
+                .requestFactory(requestFactory())
                 .build();
     }
 
@@ -53,6 +63,18 @@ public class ProviderConfig {
     public RestClient openLibraryRestClient() {
         return RestClient.builder()
                 .baseUrl("https://openlibrary.org")
+                .requestFactory(requestFactory())
                 .build();
+    }
+
+    private JdkClientHttpRequestFactory requestFactory() {
+        HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(CONNECT_TIMEOUT))
+            .build();
+
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
+        factory.setReadTimeout(Duration.ofSeconds(READ_TIMEOUT));
+
+        return factory;
     }
 }

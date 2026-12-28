@@ -17,9 +17,9 @@ public class GlobalExceptionHandler {
 
     /**
      * Fängt Fehler von externen Provider-Calls ab (RestClient), z.B. fehlender/ungültiger API-Key,
-     * Rate-Limit oder die externe API ist down. Bewusst kein Try/Catch pro Provider in MediaService -
-     * schlägt ein Provider fehl, soll die komplette Suche fehlschlagen (Qualität vor Vollständigkeit),
-     * aber sauber und ohne Stacktrace-Leak statt als roher 500.
+     * Rate-Limit oder die externe API ist down.
+     * Betrifft vor allem die Detailseite: Ausfälle bei der Suche fängt MediaService pro Provider ab.
+     * Antwortet sauber und ohne Stacktrace-Leak statt mit einem rohen 500.
      * @param e die RestClient-Exception (HttpClientErrorException, HttpServerErrorException,
      *          ResourceAccessException bei Timeout/Verbindungsproblem, ...)
      * @return 502 mit einer für den Client verständlichen Meldung
@@ -96,5 +96,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidRoadmapException.class)
     public ResponseEntity<@NonNull String> handleInvalidRoadmap(InvalidRoadmapException e) {
         return ResponseEntity.status(400).body(e.getMessage());
+    }
+
+    @ExceptionHandler(AllProvidersFailedException.class)
+    public ResponseEntity<@NonNull String> handleAllProvidersFailed(AllProvidersFailedException e) {
+        return ResponseEntity.status(502).body(e.getMessage());
     }
 }

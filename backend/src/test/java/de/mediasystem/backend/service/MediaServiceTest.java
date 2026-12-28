@@ -63,7 +63,7 @@ class MediaServiceTest {
 
         when(provider.searchMedia("Naruto")).thenReturn(List.of(item));
 
-        List<MediaItem> result = mediaService.searchMedia("Naruto", null);
+        List<MediaItem> result = mediaService.searchMedia("Naruto", null).items();
 
         assertThat(result).containsExactly(item);
     }
@@ -72,7 +72,7 @@ class MediaServiceTest {
     void searchMediaNoProviderResultsReturnsEmptyList() {
         when(provider.searchMedia("nothing")).thenReturn(List.of());
 
-        List<MediaItem> result = mediaService.searchMedia("nothing", null);
+        List<MediaItem> result = mediaService.searchMedia("nothing", null).items();
 
         assertThat(result).isEmpty();
     }
@@ -117,7 +117,7 @@ class MediaServiceTest {
         when(aniListProvider.searchMedia("Naruto")).thenReturn(List.of(anime, manga));
         MediaService service = new MediaService(List.of(aniListProvider), mediaStore);
 
-        List<MediaItem> result = service.searchMedia("Naruto", List.of(MediaType.ANIME));
+        List<MediaItem> result = service.searchMedia("Naruto", List.of(MediaType.ANIME)).items();
 
         assertThat(result).hasSize(1);
         assertThat(result.getFirst().getMediaType()).isEqualTo(MediaType.ANIME);
@@ -146,7 +146,7 @@ class MediaServiceTest {
         when(tmdbProvider.searchMedia("Naruto")).thenReturn(List.of(movie, series));
         MediaService service = new MediaService(List.of(tmdbProvider), mediaStore);
 
-        List<MediaItem> result = service.searchMedia("Naruto", List.of(MediaType.SERIES));
+        List<MediaItem> result = service.searchMedia("Naruto", List.of(MediaType.SERIES)).items();
 
         assertThat(result).hasSize(1);
         assertThat(result.getFirst().getMediaType()).isEqualTo(MediaType.SERIES);

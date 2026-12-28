@@ -2,6 +2,7 @@ package de.mediasystem.backend.api;
 
 import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
+import de.mediasystem.backend.model.SearchResult;
 import de.mediasystem.backend.model.UserEntry;
 import de.mediasystem.backend.service.MediaService;
 import de.mediasystem.backend.service.UserService;
@@ -37,26 +38,26 @@ class MediaControllerTest {
 
     @Test
     void searchResultReturnsOkWithServiceResults() {
-        MediaItem searchResult = new MediaItem();
-        when(mediaService.searchMedia("Naruto", null)).thenReturn(List.of(searchResult));
+        SearchResult searchResult = new SearchResult(List.of(new MediaItem()), Set.of(MediaType.GAME));
+        when(mediaService.searchMedia("Naruto", null)).thenReturn(searchResult);
 
-        ResponseEntity<@NonNull List<MediaItem>> response = mediaController.searchResult("Naruto", null);
+        ResponseEntity<@NonNull SearchResult> response = mediaController.searchResult("Naruto", null);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).containsExactly(searchResult);
+        assertThat(response.getBody()).isEqualTo(searchResult);
         verify(mediaService).searchMedia("Naruto", null);
     }
 
     @Test
     void searchResultWithMediaTypeFilterPassesFilterToService() {
-        MediaItem searchResult = new MediaItem();
+        SearchResult searchResult = new SearchResult(List.of(new MediaItem()), Set.of());
         List<MediaType> filter = List.of(MediaType.GAME);
-        when(mediaService.searchMedia("Zelda", filter)).thenReturn(List.of(searchResult));
+        when(mediaService.searchMedia("Zelda", filter)).thenReturn(searchResult);
 
-        ResponseEntity<@NonNull List<MediaItem>> response = mediaController.searchResult("Zelda", filter);
+        ResponseEntity<@NonNull SearchResult> response = mediaController.searchResult("Zelda", filter);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).containsExactly(searchResult);
+        assertThat(response.getBody()).isEqualTo(searchResult);
         verify(mediaService).searchMedia("Zelda", filter);
     }
 

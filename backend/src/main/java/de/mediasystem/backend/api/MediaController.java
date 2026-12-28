@@ -2,6 +2,7 @@ package de.mediasystem.backend.api;
 
 import de.mediasystem.backend.model.MediaItem;
 import de.mediasystem.backend.model.MediaType;
+import de.mediasystem.backend.model.SearchResult;
 import de.mediasystem.backend.model.SourceType;
 import de.mediasystem.backend.model.UserEntry;
 import de.mediasystem.backend.service.MediaService;
@@ -30,10 +31,10 @@ public class MediaController {
      * Suche über alle (oder gefilterte) Provider.
      * @param q Suchbegriff
      * @param mediaTypes optionaler Filter, z.B. ?mediaTypes=ANIME,MANGA — nur die passenden Provider werden angefragt
-     * @return Liste der Suchergebnisse
+     * @return die Treffer und die Medientypen, deren Provider ausgefallen sind
      */
     @GetMapping("/media/search")
-    public ResponseEntity<@NonNull List<MediaItem>> searchResult(
+    public ResponseEntity<@NonNull SearchResult> searchResult(
             @RequestParam String q,
             @RequestParam(required = false) List<MediaType> mediaTypes) {
         return ResponseEntity.ok(mediaService.searchMedia(q, mediaTypes));
