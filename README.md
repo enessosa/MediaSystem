@@ -18,6 +18,10 @@ It is meant to be run locally or privately for yourself and a few friends – th
 |---|---|
 | ![Search](Documentation/Screenshots/search.png) | ![My list](Documentation/Screenshots/my-list.png) |
 
+**Roadmap**
+
+![Roadmap](Documentation/Screenshots/roadmap.png)
+
 ## Features
 
 <table>
@@ -158,22 +162,25 @@ The system has changed in some places since then, so the code is the source of t
 
 ### Technical
 
-- **Spring Security beyond the defaults:** server-side sessions, how a session cookie turns back into an `Authentication` on every request, cookie-based CSRF protection for a single-page app, CORS with credentials, and role-based authorization with a second layer (`@PreAuthorize`) as defense in depth.
-- **JPA/Hibernate pitfalls:** lazy loading and `LazyInitializationException`, why service methods need `@Transactional`, single-table inheritance (`Admin extends User`), and why entities should never be returned directly (DTOs instead of leaking `passwordHash`).
-- **Designing for change:** the provider pattern behind an interface made adding a fourth external API (RAWG) a matter of one new class, without touching the service layer.
-- **Working with external APIs:** four different auth styles (Bearer header, query key, GraphQL, none), mapping inconsistent responses onto one domain model, and handling failures like a missing key or a provider that is down.
-- **Schema migrations** with Flyway instead of letting Hibernate generate the database.
-- **React and TypeScript from zero:** components, state, hooks, context, routing, and connecting a frontend to a real backend.
-- **Testing:** unit tests with Mockito (including surprises like mocks not running an interface's `default` methods), security tests with MockMvc, and a CI pipeline that runs them on every push.
+- **Spring Security:** sessions, CSRF protection for a single-page app, and roles checked in two places
+- **JPA and Hibernate:** lazy loading, transactions, and keeping database entities out of the API
+- **Provider pattern:** adding RAWG as a fourth API took one new class
+- **External APIs:** four ways to authenticate, one common model for the results
+- **Flyway:** the schema lives in versioned SQL files, not in Hibernate's hands
+- **React and TypeScript:** learned from zero in this project
+- **Testing:** Mockito, MockMvc, and a CI pipeline that runs on every push
+
+I wrote down some of these topics in more detail in [`learn-progress`](learn-progress) (in German).
 
 ### Beyond the code
 
-- **A project is iterative, no matter how much you plan.** I planned a lot up front (use cases, diagrams, ADRs) and it was worth it, but the result still looks different from the plan. Requirements changed, a first frontend was thrown away, and decisions like the signup rule were revised once I actually used the app.
-- **Writing decisions down pays off.** ADRs force you to name the alternatives and the trade-offs. When a decision is revisited later, you know why it was made in the first place.
-- **Every decision has a price, and sometimes you only see it later.** I chose to let the whole search fail if one provider fails, so the user never gets an incomplete result. When AniList went down because of the php exploit, the cost of that became very concrete.
-- **Building something and running it are two different things.** Hosting publicly would have meant an imprint, GDPR obligations for other people's data, backups and updates. Deciding against it was a real decision, not giving up.
-- **Scope is something you have to manage actively.** There is always one more feature or edge case; knowing what is good enough for now is part of the work.
-- **AI is a tool, not a replacement for understanding.** I used Claude to explain concepts and to write parts of the code. It made me faster, but only where I understood what it produced. The parts I wrote myself are the parts I learned the most from.
+**Plans change.** I planned a lot up front and it was worth it. I still threw away a first frontend and changed the signup rule once I used the app myself.
+
+**Decisions have a price.** I let the whole search fail when one provider fails, so nobody gets incomplete results. Then AniList went down.
+
+**Running software is its own job.** Public hosting would have meant an imprint, GDPR, backups and updates, so I decided against it.
+
+**AI only helps where I understand the result.** I learned the most from the parts I wrote myself.
 
 ## Use of AI
 
