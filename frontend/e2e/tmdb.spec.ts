@@ -18,7 +18,7 @@ const movie = { ...series, title: 'The Movie', releaseYear: 1999, mediaType: 'MO
 
 test('a movie and a series with the same TMDB id are kept apart', async ({ page }) => {
   await mockApi(page)
-  await page.route(`${API}/media/search?**`, (route) => route.fulfill({ json: [series, movie] }))
+  await page.route(`${API}/media/search?**`, (route) => route.fulfill({ json: { items: [series, movie], failedTypes: [] } }))
   await page.route(`${API}/media/entries`, (route) =>
     route.fulfill({
       json: [

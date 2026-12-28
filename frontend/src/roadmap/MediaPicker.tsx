@@ -11,6 +11,7 @@ import {
   STATUSES,
   type MediaItem,
   type MediaType,
+  type SearchResult,
   type Status,
   type UserEntry,
 } from '../api/media'
@@ -88,7 +89,8 @@ function SearchPanel({ entries, placed, mediaType, onAddEntry, onAddResult, onFo
   const { data: availableTypes } = useApi<MediaType[]>(mediaType ? null : AVAILABLE_TYPES_PATH)
 
   const types = mediaType ? [mediaType] : typeFilter ? [typeFilter] : []
-  const { data: results, error, isLoading } = useApi<MediaItem[]>(query ? searchPath(query, types) : null)
+  const { data, error, isLoading } = useApi<SearchResult>(query ? searchPath(query, types) : null)
+  const results = data?.items
 
   // Suchergebnisse, die schon in der Liste sind, über den natürlichen Schlüssel zuordnen.
   const listed = new Map<string, UserEntry>()

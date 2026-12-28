@@ -50,10 +50,13 @@ const responses: Record<string, unknown> = {
   '/media/entries': entries,
   '/media/available-types': ['ANIME', 'MANGA', 'SERIES', 'MOVIE', 'BOOK'],
   // Die ersten fünf sind schon in der Liste, das letzte ist neu.
-  '/media/search': [
-    ...Array.from({ length: 5 }, (_, i) => item(i)),
-    { ...item(1), title: 'Brand New Movie', mediaType: 'MOVIE', externalId: '900' },
-  ],
+  '/media/search': {
+    items: [
+      ...Array.from({ length: 5 }, (_, i) => item(i)),
+      { ...item(1), title: 'Brand New Movie', mediaType: 'MOVIE', externalId: '900' },
+    ],
+    failedTypes: [],
+  },
   '/media/items': item(0),
   '/admin/codeword': { codeword: 'secret' },
   '/roadmaps/ALL': roadmap,

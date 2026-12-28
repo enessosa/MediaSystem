@@ -8,8 +8,8 @@ import {
   mediaKey,
   MEDIA_TYPES,
   searchPath,
-  type MediaItem,
   type MediaType,
+  type SearchResult,
 } from '../api/media'
 import ErrorBanner from '../components/ErrorBanner'
 import listStyles from '../components/ItemList.module.css'
@@ -39,9 +39,10 @@ function SearchPage() {
   const query = searchParams.get('q') ?? ''
   const types = parseTypes(searchParams.get('types'))
   const requestedPage = Number(searchParams.get('page') ?? '1')
-  const { data: results, error, isLoading, reload } = useApi<MediaItem[]>(
+  const { data, error, isLoading, reload } = useApi<SearchResult>(
     query ? searchPath(query, types) : null,
   )
+  const results = data?.items
   const { data: availableTypes } = useApi<MediaType[]>(AVAILABLE_TYPES_PATH)
   const listed = useListedEntries()
   const unavailable = availableTypes ? MEDIA_TYPES.filter((t) => !availableTypes.includes(t)) : []

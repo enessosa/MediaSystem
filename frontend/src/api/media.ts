@@ -21,6 +21,12 @@ export interface MediaItem {
   externalId: string | null
 }
 
+export interface SearchResult {
+  items: MediaItem[]
+  /** Gesuchte Medientypen, deren Provider gerade ausgefallen ist. */
+  failedTypes: MediaType[]
+}
+
 export interface UserEntry {
   id: number
   status: Status
